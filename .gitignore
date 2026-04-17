@@ -1,2 +1,44 @@
+# Editors / IDEs
 .idea
+.vscode
+*.swp
+
+# Python
 __pycache__
+*.py[cod]
+*$py.class
+.venv
+venv/
+.env
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Terraform
+# Local .terraform directories (plugins, modules)
+**/.terraform/*
+
+# State files — never commit; they live in the S3 backend and can contain secrets
+*.tfstate
+*.tfstate.*
+*.tfstate.backup
+
+# Crash log files
+crash.log
+crash.*.log
+
+# tfvars often contain sensitive values
+*.tfvars
+*.tfvars.json
+
+# Override files
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# CLI config / plan output
+.terraformrc
+terraform.rc
+*.tfplan
