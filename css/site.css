@@ -1,10 +1,11 @@
 /* ============================================================
-   Jack's Blog — atmospheric seasonal frontend (v3, perf pass)
-   Rules:
-   - Animations only on `transform` and `opacity` (GPU-composited)
-   - No filter:blur or drop-shadow on animated elements
-   - No mix-blend-mode (kills paint performance)
-   - One star layer (not three) — parallax via transform only
+   Jack's Blog — atmospheric seasonal frontend (v4)
+   - Titanic is BIG and clearly above the waterline
+   - True multi-speed parallax per layer
+   - Fish silhouettes (hero + underwater)
+   - Massive iceberg section with light rays
+   - Off-screen sections pause their animations
+   - All animations transform/opacity only
    ============================================================ */
 
 :root {
@@ -22,7 +23,6 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-
 html, body { margin: 0; padding: 0; min-height: 100%; }
 
 body {
@@ -39,54 +39,54 @@ a { color: var(--accent); text-decoration: none; transition: color 0.2s; }
 a:hover { color: var(--ink); }
 
 /* ============================================================
-   HERO — fixed-height, scroll-camera parallax
+   PERF: pause animations in sections that aren't on-screen
+   ============================================================ */
+.hero:not(.is-visible) *,
+.iceberg:not(.is-visible) * {
+  animation-play-state: paused !important;
+}
+
+/* ============================================================
+   HERO
    ============================================================ */
 .hero {
   position: relative;
   height: 100vh;
-  min-height: 720px;
+  min-height: 760px;
   overflow: hidden;
   contain: layout paint;
 }
 
-/* All hero layers live inside a single transform wrapper that we drive
-   on scroll. Nested layers also translate at their own depth. */
-.hero__camera {
-  position: absolute;
-  inset: 0;
-  transform: translate3d(0, 0, 0);
-  will-change: transform;
-}
-
+/* Sky — fixed, no parallax (background) */
 .hero__sky {
   position: absolute;
-  inset: -10% -5%;
+  inset: -10%;
   background:
-    radial-gradient(ellipse 80% 60% at 50% 100%, rgba(11, 31, 58, 0.9), transparent),
-    radial-gradient(ellipse 70% 60% at 80% 18%, rgba(158, 197, 255, 0.10), transparent 60%),
+    radial-gradient(ellipse 80% 60% at 50% 100%, rgba(11,31,58,0.92), transparent),
+    radial-gradient(ellipse 70% 60% at 80% 18%, rgba(158,197,255,0.10), transparent 60%),
     linear-gradient(180deg, #02060f 0%, #051428 38%, #0b1f3a 60%, #0a1d36 80%, #050d1c 100%);
 }
 
-/* Single dense star field, parallaxed by transform only (no repaint) */
+/* Stars — slowest parallax */
 .hero__stars {
   position: absolute;
-  inset: -10% -5%;
+  inset: -10%;
   pointer-events: none;
   background-image:
-    radial-gradient(1px 1px at 7% 12%,   rgba(245,241,230,0.7), transparent 50%),
-    radial-gradient(1.5px 1.5px at 17% 14%, rgba(245,241,230,1), transparent 50%),
-    radial-gradient(1px 1px at 22% 35%,  rgba(158,197,255,0.85), transparent 50%),
-    radial-gradient(1px 1px at 31% 8%,   rgba(245,241,230,0.95), transparent 50%),
-    radial-gradient(2px 2px   at 42% 22%, rgba(245,241,230,1), transparent 50%),
-    radial-gradient(1px 1px at 47% 42%,  rgba(245,241,230,0.7), transparent 50%),
-    radial-gradient(1.5px 1.5px at 56% 5%,  rgba(245,241,230,0.9), transparent 50%),
-    radial-gradient(1px 1px at 64% 9%,   rgba(245,241,230,0.55), transparent 50%),
-    radial-gradient(1.5px 1.5px at 68% 18%, rgba(158,197,255,0.95), transparent 50%),
-    radial-gradient(1px 1px at 73% 36%,  rgba(245,241,230,0.6), transparent 50%),
-    radial-gradient(2px 2px   at 79% 11%, rgba(158,197,255,1), transparent 50%),
-    radial-gradient(1px 1px at 88% 38%,  rgba(245,241,230,0.45), transparent 50%),
-    radial-gradient(1.5px 1.5px at 92% 45%, rgba(245,241,230,1), transparent 50%),
-    radial-gradient(1px 1px at 96% 16%,  rgba(245,241,230,0.45), transparent 50%);
+    radial-gradient(1px   1px   at 7%  12%, rgba(245,241,230,0.7),   transparent 50%),
+    radial-gradient(1.5px 1.5px at 17% 14%, rgba(245,241,230,1),     transparent 50%),
+    radial-gradient(1px   1px   at 22% 35%, rgba(158,197,255,0.85),  transparent 50%),
+    radial-gradient(1px   1px   at 31% 8%,  rgba(245,241,230,0.95),  transparent 50%),
+    radial-gradient(2px   2px   at 42% 22%, rgba(245,241,230,1),     transparent 50%),
+    radial-gradient(1px   1px   at 47% 42%, rgba(245,241,230,0.7),   transparent 50%),
+    radial-gradient(1.5px 1.5px at 56% 5%,  rgba(245,241,230,0.9),   transparent 50%),
+    radial-gradient(1px   1px   at 64% 9%,  rgba(245,241,230,0.55),  transparent 50%),
+    radial-gradient(1.5px 1.5px at 68% 18%, rgba(158,197,255,0.95),  transparent 50%),
+    radial-gradient(1px   1px   at 73% 36%, rgba(245,241,230,0.6),   transparent 50%),
+    radial-gradient(2px   2px   at 79% 11%, rgba(158,197,255,1),     transparent 50%),
+    radial-gradient(1px   1px   at 88% 38%, rgba(245,241,230,0.45),  transparent 50%),
+    radial-gradient(1.5px 1.5px at 92% 45%, rgba(245,241,230,1),     transparent 50%),
+    radial-gradient(1px   1px   at 96% 16%, rgba(245,241,230,0.45),  transparent 50%);
   animation: twinkle 6s steps(2, end) infinite alternate;
   will-change: transform, opacity;
 }
@@ -96,36 +96,35 @@ a:hover { color: var(--ink); }
   to   { opacity: 1; }
 }
 
+/* Moon — medium parallax */
 .hero__moon {
   position: absolute;
-  top: 12%;
+  top: 10%;
   right: 14%;
-  width: 84px;
-  height: 84px;
+  width: 100px;
+  height: 100px;
   border-radius: 50%;
-  background:
-    radial-gradient(circle at 32% 32%, #fdf6e3, #d8cfa6 60%, #c0b27e 100%),
-    radial-gradient(circle, #fdf6e3 0%, rgba(253,246,227,0) 75%);
-  /* Pre-baked glow via radial-gradient on a pseudo (cheaper than box-shadow with huge spread) */
+  background: radial-gradient(circle at 32% 32%, #fdf6e3, #d8cfa6 60%, #c0b27e 100%);
   z-index: 1;
+  will-change: transform;
 }
 .hero__moon::after {
   content: '';
   position: absolute;
-  inset: -180%;
+  inset: -200%;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(253,246,227,0.18) 0%, rgba(253,246,227,0) 50%);
   pointer-events: none;
 }
 
-/* Moon beam — solid gradient, no blur. Static shape, gentle opacity pulse. */
+/* Moonbeam — column of light from moon to water */
 .hero__moonbeam {
   position: absolute;
-  top: 18%;
+  top: 14%;
   right: -2%;
-  width: 380px;
+  width: 460px;
   height: 75vh;
-  background: radial-gradient(ellipse 50% 80% at 50% 0%, rgba(253,246,227,0.18), rgba(253,246,227,0) 65%);
+  background: radial-gradient(ellipse 50% 80% at 50% 0%, rgba(253,246,227,0.22), rgba(253,246,227,0) 65%);
   transform: rotate(14deg);
   transform-origin: top center;
   pointer-events: none;
@@ -136,74 +135,92 @@ a:hover { color: var(--ink); }
 
 @keyframes beam-pulse {
   0%, 100% { opacity: 0.55; transform: rotate(14deg) scaleX(1); }
-  50%      { opacity: 0.95; transform: rotate(14deg) scaleX(1.06); }
+  50%      { opacity: 1;    transform: rotate(14deg) scaleX(1.06); }
 }
 
-/* Ship: bold sway, NO drop-shadow filter (which kills GPU compositing).
-   Shadow baked into a sibling element instead. */
+/* Distant gull silhouette gliding left to right */
+.hero__gull {
+  position: absolute;
+  top: 30%;
+  left: -8%;
+  width: 32px;
+  height: 14px;
+  color: rgba(245,241,230,0.4);
+  z-index: 1;
+  animation: gull-glide 28s linear infinite;
+  animation-delay: 4s;
+  will-change: transform;
+}
+@keyframes gull-glide {
+  0%   { transform: translate3d(0, 0, 0); }
+  50%  { transform: translate3d(60vw, -40px, 0); }
+  100% { transform: translate3d(120vw, 0, 0); }
+}
+
+/* SHIP — BIG and clearly above the waterline */
 .hero__ship-wrap {
   position: absolute;
-  bottom: 24%;
+  bottom: 30%;        /* sits on top of the ocean (which is 28% tall) */
   left: 50%;
-  width: min(940px, 95vw);
+  width: min(1500px, 130vw);
   transform: translate3d(-50%, 0, 0);
-  z-index: 2;
+  z-index: 4;
   pointer-events: none;
-  animation: ship-sail 12s ease-in-out infinite;
+  animation: ship-sail 14s ease-in-out infinite;
   will-change: transform;
 }
 
 @keyframes ship-sail {
-  0%, 100% { transform: translate3d(-50%, 0, 0)    rotate(-0.4deg); }
-  50%      { transform: translate3d(-50%, -8px, 0) rotate(0.4deg); }
+  0%, 100% { transform: translate3d(-50%, 0, 0)    rotate(-0.5deg); }
+  50%      { transform: translate3d(-50%, -10px, 0) rotate(0.5deg); }
 }
 
 .hero__ship { width: 100%; height: auto; display: block; }
 
-/* Smoke — radial-gradient inside the puff so we don't need filter:blur */
+/* Smoke from funnels (4 puffs only — bigger, no blur) */
 .hero__smoke {
   position: absolute;
-  bottom: 32%;
+  bottom: 38%;
   left: 50%;
-  width: min(940px, 95vw);
-  height: 320px;
+  width: min(1500px, 130vw);
+  height: 360px;
   transform: translate3d(-50%, 0, 0);
   pointer-events: none;
-  z-index: 1;
+  z-index: 3;
 }
 
 .hero__smoke-puff {
   position: absolute;
-  width: 110px;
-  height: 110px;
+  width: 130px;
+  height: 130px;
   border-radius: 50%;
   background: radial-gradient(circle at 50% 50%,
     rgba(140,150,165,0.55) 0%,
-    rgba(140,150,165,0.25) 30%,
+    rgba(140,150,165,0.22) 30%,
     rgba(140,150,165,0) 70%);
   opacity: 0;
-  animation: smoke-rise 7s linear infinite;
+  animation: smoke-rise 8s linear infinite;
   will-change: transform, opacity;
 }
 
 @keyframes smoke-rise {
-  0%   { transform: translate3d(-50%, 60px, 0) scale(0.4); opacity: 0; }
-  20%  { opacity: 0.6; }
+  0%   { transform: translate3d(-50%, 60px, 0)   scale(0.4); opacity: 0; }
+  20%  { opacity: 0.55; }
   60%  { opacity: 0.4; }
-  100% { transform: translate3d(-50%, -260px, 0) scale(1.5); opacity: 0; }
+  100% { transform: translate3d(-50%, -300px, 0) scale(1.6); opacity: 0; }
 }
 
-/* Ocean */
+/* OCEAN — bottom 28% */
 .hero__ocean {
   position: absolute;
   bottom: 0;
   left: 0;
   right: 0;
-  height: 38%;
-  z-index: 3;
+  height: 28%;
+  z-index: 5;
   background:
-    radial-gradient(ellipse 90% 60% at 50% 0%, rgba(158,197,255,0.12), transparent 70%),
-    linear-gradient(180deg, rgba(11,31,58,0.7) 0%, rgba(5,13,28,1) 100%);
+    radial-gradient(ellipse 90% 60% at 50% 0%, rgba(158,197,255,0.14), transparent 70%),
+    linear-gradient(180deg, rgba(11,31,58,0.65) 0%, rgba(5,13,28,1) 100%);
   overflow: hidden;
 }
 
@@ -218,39 +235,83 @@ a:hover { color: var(--ink); }
 }
 .hero__waves svg { width: 100%; height: 100%; display: block; }
 
-.wave-a { animation: wave-x 12s linear infinite; }
-.wave-b { animation: wave-x 18s linear infinite reverse; opacity: 0.55; }
-.wave-c { animation: wave-x 24s linear infinite; opacity: 0.32; }
+.wave-a { animation: wave-x 10s linear infinite; }
+.wave-b { animation: wave-x 16s linear infinite reverse; opacity: 0.55; }
+.wave-c { animation: wave-x 22s linear infinite; opacity: 0.32; }
 
 @keyframes wave-x {
   from { transform: translate3d(0, 0, 0); }
   to   { transform: translate3d(-50%, 0, 0); }
 }
 
-/* Reflected moon shimmer on water — pre-baked gradient, no blur */
+/* Moonshine column on the water — wide, animated waver */
 .hero__shimmer {
   position: absolute;
   bottom: 0;
-  right: 14%;
-  width: 260px;
+  right: 12%;
+  width: 320px;
   height: 100%;
-  background: radial-gradient(ellipse 38% 90% at 50% 0%,
-    rgba(253,246,227,0.32), rgba(253,246,227,0) 70%);
+  background: radial-gradient(ellipse 38% 95% at 50% 0%,
+    rgba(253,246,227,0.4), rgba(253,246,227,0) 75%);
   pointer-events: none;
-  animation: shimmer-pulse 5s ease-in-out infinite;
+  z-index: 6;
+  animation: shimmer-sway 5s ease-in-out infinite;
   will-change: opacity, transform;
-  z-index: 4;
 }
 
-@keyframes shimmer-pulse {
-  0%, 100% { opacity: 0.5; transform: scale(1, 1); }
-  50%      { opacity: 0.95; transform: scale(1.05, 1.06); }
+@keyframes shimmer-sway {
+  0%, 100% { opacity: 0.55; transform: scaleX(1)    skewX(0deg); }
+  50%      { opacity: 1;    transform: scaleX(1.08) skewX(2deg); }
 }
 
-/* Hero text */
+/* Surface ripples — concentric circles expanding from a point */
+.hero__ripple {
+  position: absolute;
+  bottom: 22%;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  border: 1px solid rgba(158,197,255,0.6);
+  pointer-events: none;
+  opacity: 0;
+  z-index: 6;
+  animation: ripple 4.5s ease-out infinite;
+  will-change: transform, opacity;
+}
+.hero__ripple--a { left: 18%; animation-delay: 0s; }
+.hero__ripple--b { left: 32%; animation-delay: 1.8s; bottom: 18%; }
+.hero__ripple--c { left: 70%; animation-delay: 3.2s; bottom: 24%; }
+
+@keyframes ripple {
+  0%   { transform: scale(0.2); opacity: 0; }
+  20%  { opacity: 0.6; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+
+/* Distant fish silhouettes — small, in the foreground water */
+.hero__fish {
+  position: absolute;
+  bottom: 8%;
+  width: 40px;
+  height: 18px;
+  color: rgba(11,31,58,0.7);
+  pointer-events: none;
+  z-index: 6;
+  animation: fish-swim 22s linear infinite;
+  will-change: transform;
+}
+.hero__fish--a { bottom: 6%;  animation-delay: 0s;  width: 50px; height: 22px; opacity: 0.55; }
+.hero__fish--b { bottom: 12%; animation-delay: 6s;  width: 32px; height: 14px; opacity: 0.4; }
+
+@keyframes fish-swim {
+  0%   { transform: translate3d(-12vw, 0, 0); }
+  100% { transform: translate3d(112vw, -8px, 0); }
+}
+
+/* HERO TEXT */
 .hero__content {
   position: relative;
-  z-index: 6;
+  z-index: 8;
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -260,9 +321,7 @@ a:hover { color: var(--ink); }
   padding: 4rem 1.5rem 0;
 }
 
-/* ============================================================
-   SEASON BANNER — bold cinematic reveal
-   ============================================================ */
+/* SEASON BANNER */
 .season-banner {
   display: inline-flex;
   flex-direction: column;
@@ -279,13 +338,12 @@ a:hover { color: var(--ink); }
     inset 0 0 0 1px rgba(201,164,76,0.22),
     0 12px 40px rgba(0,0,0,0.55);
   animation: banner-in 1.2s cubic-bezier(0.18, 0.9, 0.32, 1.2) both;
-  will-change: transform, opacity;
 }
 
 @keyframes banner-in {
-  0%   { opacity: 0; transform: translateY(40px) scale(0.85); }
+  0%   { opacity: 0; transform: translate3d(0, 40px, 0) scale(0.85); }
   60%  { opacity: 1; }
-  100% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 
 .season-banner::before, .season-banner::after {
@@ -295,16 +353,14 @@ a:hover { color: var(--ink); }
   width: 90px;
   height: 1px;
   background: linear-gradient(90deg, transparent, var(--accent));
-  transform: translateY(-50%);
-  animation: rule-extend 1s 0.4s ease-out both;
-  transform-origin: left center;
+  transform: translateY(-50%) scaleX(0);
+  animation: rule-extend 1s 0.4s ease-out forwards;
 }
 .season-banner::before { left: -100px; transform-origin: right center; }
-.season-banner::after  { right: -100px; background: linear-gradient(270deg, transparent, var(--accent)); }
+.season-banner::after  { right: -100px; background: linear-gradient(270deg, transparent, var(--accent)); transform-origin: left center; }
 
 @keyframes rule-extend {
-  from { transform: translateY(-50%) scaleX(0); opacity: 0; }
-  to   { transform: translateY(-50%) scaleX(1); opacity: 1; }
+  to { transform: translateY(-50%) scaleX(1); }
 }
 
 .season-banner__ornament {
@@ -338,7 +394,6 @@ a:hover { color: var(--ink); }
   text-shadow: 0 4px 30px rgba(0,0,0,0.7);
 }
 
-/* Per-character drop-in: bigger travel, faster cascade, tasteful overshoot */
 .season-banner__title .ch {
   display: inline-block;
   opacity: 0;
@@ -351,7 +406,7 @@ a:hover { color: var(--ink); }
 @keyframes char-slam {
   0%   { opacity: 0; transform: translate3d(0, -120px, 0) rotate(-15deg); }
   60%  { opacity: 1; transform: translate3d(0, 8px, 0)    rotate(2deg); }
-  100% { opacity: 1; transform: translate3d(0, 0, 0)      rotate(0deg); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0)      rotate(0); }
 }
 
 .season-banner__meta {
@@ -370,7 +425,7 @@ a:hover { color: var(--ink); }
 .season-banner__meta .dot {
   width: 5px; height: 5px; border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 10px var(--accent), 0 0 20px rgba(201,164,76,0.4);
+  box-shadow: 0 0 10px var(--accent);
   animation: dot-pulse 2s ease-in-out infinite;
 }
 
@@ -409,7 +464,7 @@ a:hover { color: var(--ink); }
   bottom: 2rem;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 7;
+  z-index: 8;
   font-size: 0.65rem;
   letter-spacing: 0.4em;
   text-transform: uppercase;
@@ -438,66 +493,165 @@ a:hover { color: var(--ink); }
 }
 
 /* ============================================================
-   ICEBERG — dramatic sighting moment
+   ICEBERG — full-height underwater scene
    ============================================================ */
 .iceberg {
   position: relative;
-  height: 260px;
+  height: 100vh;
+  min-height: 700px;
   margin: 0;
   overflow: hidden;
-  background: linear-gradient(180deg, #050d1c 0%, #02080f 100%);
+  contain: layout paint;
+  background:
+    linear-gradient(180deg,
+      #050d1c 0%,
+      #06182f 18%,
+      #051a36 35%,
+      #04182d 60%,
+      #02080f 100%);
 }
 
-.iceberg svg { width: 100%; height: 100%; display: block; }
+/* Light rays from above */
+.iceberg__rays {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 70%;
+  pointer-events: none;
+  z-index: 1;
+}
+.iceberg__ray {
+  position: absolute;
+  top: 0;
+  width: 60px;
+  height: 100%;
+  background: linear-gradient(180deg, rgba(158,197,255,0.18) 0%, rgba(158,197,255,0) 80%);
+  transform-origin: top center;
+  animation: ray-sway 9s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+.iceberg__ray--a { left: 18%; animation-delay: 0s; transform: skewX(-6deg); }
+.iceberg__ray--b { left: 38%; animation-delay: 2.5s; transform: skewX(-3deg); width: 80px; opacity: 0.7; }
+.iceberg__ray--c { left: 58%; animation-delay: 1.2s; transform: skewX(2deg); }
+.iceberg__ray--d { left: 78%; animation-delay: 3.8s; transform: skewX(6deg); width: 100px; opacity: 0.6; }
 
-/* Bright flash overlay triggered when iceberg enters viewport */
+@keyframes ray-sway {
+  0%, 100% { opacity: 0.5; transform: skewX(var(--sx, 0deg)) translateX(0); }
+  50%      { opacity: 0.9; transform: skewX(var(--sx, 0deg)) translateX(20px); }
+}
+
+/* Particles drifting */
+.iceberg__particle {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(245,241,230,0.5);
+  pointer-events: none;
+  animation: particle-rise 18s linear infinite;
+  will-change: transform, opacity;
+}
+.iceberg__particle:nth-child(1) { left: 15%; bottom: 0; animation-delay: 0s; }
+.iceberg__particle:nth-child(2) { left: 25%; bottom: 0; animation-delay: 4s; width: 2px; height: 2px; }
+.iceberg__particle:nth-child(3) { left: 45%; bottom: 0; animation-delay: 8s; }
+.iceberg__particle:nth-child(4) { left: 60%; bottom: 0; animation-delay: 12s; width: 4px; height: 4px; }
+.iceberg__particle:nth-child(5) { left: 78%; bottom: 0; animation-delay: 2s; }
+.iceberg__particle:nth-child(6) { left: 88%; bottom: 0; animation-delay: 6s; width: 2px; height: 2px; }
+
+@keyframes particle-rise {
+  0%   { transform: translate3d(0, 0, 0)       scale(1);   opacity: 0; }
+  10%  { opacity: 0.8; }
+  90%  { opacity: 0.5; }
+  100% { transform: translate3d(20px, -90vh, 0) scale(0.4); opacity: 0; }
+}
+
+/* Underwater fish — more of them, varied */
+.iceberg__fish {
+  position: absolute;
+  pointer-events: none;
+  z-index: 2;
+  color: rgba(20,40,72,0.8);
+  will-change: transform;
+}
+.iceberg__fish--a { top: 30%; left: -10%; width: 60px; height: 26px; animation: fish-swim 28s linear infinite; opacity: 0.55; }
+.iceberg__fish--b { top: 55%; left: -8%;  width: 90px; height: 38px; animation: fish-swim 38s linear infinite; animation-delay: 6s; opacity: 0.7; color: rgba(15,30,55,0.85); }
+.iceberg__fish--c { top: 72%; left: -12%; width: 45px; height: 18px; animation: fish-swim 22s linear infinite; animation-delay: 11s; opacity: 0.45; }
+.iceberg__fish--d { top: 42%; left: 110%; width: 70px; height: 30px; animation: fish-swim-rev 32s linear infinite; animation-delay: 3s; opacity: 0.6; transform: scaleX(-1); }
+.iceberg__fish--e { top: 85%; left: 110%; width: 55px; height: 22px; animation: fish-swim-rev 26s linear infinite; animation-delay: 9s; opacity: 0.5; transform: scaleX(-1); }
+
+@keyframes fish-swim-rev {
+  0%   { transform: scaleX(-1) translate3d(0, 0, 0); }
+  100% { transform: scaleX(-1) translate3d(130vw, -20px, 0); }
+}
+
+/* The MASSIVE iceberg svg fills most of the section */
+.iceberg__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  pointer-events: none;
+}
+.iceberg__svg svg { width: 100%; height: 100%; display: block; }
+
+/* Distant ship in the iceberg scene — small, ominous, on the horizon */
+.iceberg__distant-ship {
+  position: absolute;
+  top: 16%;
+  left: 14%;
+  width: 120px;
+  height: auto;
+  opacity: 0.45;
+  z-index: 2;
+  animation: ship-distant 8s ease-in-out infinite;
+  will-change: transform;
+}
+@keyframes ship-distant {
+  0%, 100% { transform: translateY(0)    rotate(-0.3deg); }
+  50%      { transform: translateY(-3px) rotate(0.3deg); }
+}
+
+/* Iceberg caption */
+.iceberg__caption {
+  position: absolute;
+  top: 6%;
+  left: 50%;
+  transform: translate3d(-50%, 0, 0);
+  font-family: var(--font-script);
+  font-size: clamp(1.4rem, 3vw, 2.2rem);
+  color: var(--glow);
+  opacity: 0;
+  text-shadow: 0 0 20px rgba(158,197,255,0.6);
+  pointer-events: none;
+  z-index: 4;
+  text-align: center;
+  white-space: nowrap;
+}
+.iceberg.is-seen .iceberg__caption {
+  animation: caption-in 1.6s 0.4s cubic-bezier(0.18,0.9,0.3,1.2) forwards;
+}
+@keyframes caption-in {
+  to { opacity: 0.95; transform: translate3d(-50%, 0, 0) scale(1); }
+}
+
+/* The big bright flash when iceberg comes into view */
 .iceberg__flash {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 80% 30%, rgba(158,197,255,0.5), transparent 60%);
+  background: radial-gradient(circle at 50% 30%, rgba(207,226,255,0.6), transparent 65%);
   opacity: 0;
   pointer-events: none;
+  z-index: 5;
 }
 .iceberg.is-seen .iceberg__flash {
-  animation: ice-flash 1.2s ease-out forwards;
+  animation: ice-flash 1.4s ease-out forwards;
 }
-
 @keyframes ice-flash {
-  0%   { opacity: 0; transform: scale(0.9); }
+  0%   { opacity: 0; transform: scale(0.85); }
   20%  { opacity: 1; }
   100% { opacity: 0; transform: scale(1.3); }
-}
-
-.iceberg__caption {
-  position: absolute;
-  top: 30px;
-  right: clamp(8%, 18%, 24%);
-  font-family: var(--font-script);
-  font-size: 1.4rem;
-  color: var(--glow);
-  opacity: 0;
-  text-shadow: 0 0 14px rgba(158,197,255,0.6);
-  pointer-events: none;
-  transform: translate3d(20px, 0, 0);
-}
-.iceberg.is-seen .iceberg__caption {
-  animation: caption-in 1.4s 0.4s ease-out forwards;
-}
-
-@keyframes caption-in {
-  to { opacity: 0.95; transform: translate3d(0, 0, 0); }
-}
-
-.iceberg.is-seen svg {
-  animation: ice-shake 0.5s 0.2s ease-out 2;
-}
-
-@keyframes ice-shake {
-  0%, 100% { transform: translate3d(0, 0, 0); }
-  20%      { transform: translate3d(-3px, 1px, 0); }
-  40%      { transform: translate3d( 4px, -1px, 0); }
-  60%      { transform: translate3d(-2px, 2px, 0); }
-  80%      { transform: translate3d( 2px, 0, 0); }
 }
 
 /* ============================================================
@@ -701,13 +855,7 @@ a:hover { color: var(--ink); }
 }
 
 .post__body p { margin: 0 0 1.25rem; }
-
-.post__body h2, .post__body h3 {
-  font-family: var(--font-heading);
-  color: #1a1410;
-  margin: 2rem 0 0.75rem;
-  letter-spacing: -0.005em;
-}
+.post__body h2, .post__body h3 { font-family: var(--font-heading); color: #1a1410; margin: 2rem 0 0.75rem; }
 .post__body h2 { font-size: 1.65rem; }
 .post__body h3 { font-size: 1.3rem; }
 
@@ -832,8 +980,11 @@ a:hover { color: var(--ink); }
    ============================================================ */
 @media (max-width: 720px) {
   .hero { min-height: 640px; }
-  .hero__ship-wrap { bottom: 30%; }
-  .hero__moonbeam, .hero__shimmer { display: none; }
+  .hero__ship-wrap { bottom: 32%; width: 150vw; }
+  .hero__moonbeam, .hero__shimmer { width: 220px; }
+  .iceberg { min-height: 560px; }
+  .iceberg__caption { font-size: 1.2rem; }
+  .iceberg__distant-ship { width: 80px; }
   .season-banner { padding: 0.85rem 1.5rem 1.1rem; }
   .season-banner::before, .season-banner::after { display: none; }
   .hero__brand { font-size: 1rem; letter-spacing: 0.2em; }

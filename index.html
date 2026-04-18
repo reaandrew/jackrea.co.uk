@@ -20,124 +20,155 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Pinyon+Script&family=Cinzel:wght@500;700&display=swap">
 
     <link rel="stylesheet" href="/css/site.css">
+
+    <!-- Reusable shapes used throughout the page -->
+    <svg width="0" height="0" style="position:absolute;" aria-hidden="true">
+        <defs>
+            <symbol id="fish" viewBox="0 0 60 26">
+                <path d="M3,13 Q14,1 38,13 Q14,25 3,13 Z M40,7 L52,13 L40,19 Z" fill="currentColor"/>
+                <circle cx="14" cy="11" r="0.9" fill="rgba(255,255,255,0.5)"/>
+            </symbol>
+            <symbol id="gull" viewBox="0 0 32 14">
+                <path d="M2,12 Q8,2 16,8 Q24,2 30,12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </symbol>
+        </defs>
+    </svg>
 </head>
 <body>
 
-<!-- HERO -->
+<!-- ============================================================
+     HERO — night sky, BIG Titanic above the moonlit ocean
+     ============================================================ -->
 <section class="hero" id="hero">
-    <!-- Single transform wrapper drives the whole hero on scroll -->
-    <div class="hero__camera" id="heroCamera">
-        <div class="hero__sky"></div>
-        <div class="hero__stars" id="heroStars"></div>
-        <div class="hero__moon"></div>
-        <div class="hero__moonbeam"></div>
+    <div class="hero__sky" data-parallax-y="0.05"></div>
+    <div class="hero__stars" id="heroStars" data-parallax-y="0.1"></div>
+    <div class="hero__moon" data-parallax-y="0.15"></div>
+    <div class="hero__moonbeam" data-parallax-y="0.15"></div>
 
-        <div class="hero__ship-wrap" id="heroShip">
-            <svg class="hero__ship" viewBox="0 0 900 220" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <defs>
-                    <linearGradient id="hull" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0" stop-color="#1a2538" />
-                        <stop offset="1" stop-color="#04060e" />
-                    </linearGradient>
-                    <linearGradient id="lights" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0" stop-color="#fde7a8" stop-opacity="0.9" />
-                        <stop offset="1" stop-color="#c9a44c" stop-opacity="0" />
-                    </linearGradient>
-                    <radialGradient id="port" cx="0.5" cy="0.5" r="0.5">
-                        <stop offset="0" stop-color="#fde7a8" />
-                        <stop offset="1" stop-color="#fde7a8" stop-opacity="0" />
-                    </radialGradient>
-                </defs>
+    <svg class="hero__gull" data-parallax-y="0.2" aria-hidden="true">
+        <use href="#gull"/>
+    </svg>
 
-                <path d="M50,170 C100,160 150,158 220,156 L700,156 C770,158 820,162 850,170 L840,184 C820,192 780,196 730,196 L180,196 C130,196 90,192 65,184 Z" fill="url(#hull)" />
-                <rect x="180" y="130" width="540" height="28" fill="#1a2538" />
-                <rect x="180" y="130" width="540" height="2"  fill="#0a1124" />
-                <rect x="200" y="140" width="500" height="4" fill="url(#lights)" opacity="0.6"/>
-                <rect x="200" y="108" width="80" height="22" fill="#1c2841" />
-                <rect x="200" y="108" width="80" height="2" fill="#0a1124" />
-
-                <g fill="#1c2841">
-                    <rect x="305" y="60"  width="40" height="56" rx="2" />
-                    <rect x="395" y="58"  width="40" height="58" rx="2" />
-                    <rect x="485" y="58"  width="40" height="58" rx="2" />
-                    <rect x="575" y="62"  width="40" height="54" rx="2" />
-                </g>
-                <g fill="#0a1124">
-                    <rect x="305" y="60" width="40" height="6" />
-                    <rect x="395" y="58" width="40" height="6" />
-                    <rect x="485" y="58" width="40" height="6" />
-                    <rect x="575" y="62" width="40" height="6" />
-                </g>
-
-                <line x1="220" y1="108" x2="220" y2="20" stroke="#0a1124" stroke-width="1.5" />
-                <line x1="690" y1="130" x2="690" y2="40" stroke="#0a1124" stroke-width="1.5" />
-                <line x1="220" y1="20" x2="690" y2="40" stroke="#1c2841" stroke-width="0.5" opacity="0.6" />
-
-                <g>
-                    <circle cx="240" cy="172" r="6" fill="url(#port)" />
-                    <circle cx="280" cy="172" r="6" fill="url(#port)" />
-                    <circle cx="320" cy="172" r="6" fill="url(#port)" />
-                    <circle cx="360" cy="172" r="6" fill="url(#port)" />
-                    <circle cx="420" cy="172" r="6" fill="url(#port)" />
-                    <circle cx="460" cy="172" r="6" fill="url(#port)" />
-                    <circle cx="500" cy="172" r="6" fill="url(#port)" />
-                    <circle cx="540" cy="172" r="6" fill="url(#port)" />
-                    <circle cx="600" cy="172" r="6" fill="url(#port)" />
-                    <circle cx="640" cy="172" r="6" fill="url(#port)" />
-                    <circle cx="680" cy="172" r="6" fill="url(#port)" />
-                </g>
-
-                <g fill="#fde7a8" opacity="0.7">
-                    <rect x="210" y="138" width="3" height="5" />
-                    <rect x="220" y="138" width="3" height="5" />
-                    <rect x="230" y="138" width="3" height="5" />
-                    <rect x="240" y="138" width="3" height="5" />
-                    <rect x="660" y="138" width="3" height="5" />
-                    <rect x="670" y="138" width="3" height="5" />
-                    <rect x="680" y="138" width="3" height="5" />
-                    <rect x="690" y="138" width="3" height="5" />
-                </g>
-
-                <g opacity="0.18" transform="translate(0, 200) scale(1, -0.35)">
-                    <rect x="180" y="130" width="540" height="28" fill="#1a2538" />
-                    <path d="M50,170 C100,160 150,158 220,156 L700,156 C770,158 820,162 850,170 L840,184 C820,192 780,196 730,196 L180,196 C130,196 90,192 65,184 Z" fill="#1a2538"/>
-                </g>
-            </svg>
-        </div>
-
-        <!-- Smoke layer (separate from ship so its transforms don't compound) -->
-        <div class="hero__smoke" aria-hidden="true">
-            <div class="hero__smoke-puff" style="left:33%; animation-delay: 0s;"></div>
-            <div class="hero__smoke-puff" style="left:43%; animation-delay: 1.6s;"></div>
-            <div class="hero__smoke-puff" style="left:53%; animation-delay: 0.8s;"></div>
-            <div class="hero__smoke-puff" style="left:63%; animation-delay: 2.4s;"></div>
-        </div>
-
-        <div class="hero__ocean">
-            <div class="hero__waves">
-                <svg viewBox="0 0 1440 240" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <defs>
-                        <linearGradient id="waveA" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0" stop-color="#9ec5ff" stop-opacity="0.5" />
-                            <stop offset="1" stop-color="#9ec5ff" stop-opacity="0" />
-                        </linearGradient>
-                        <linearGradient id="waveB" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0" stop-color="#1a2538" stop-opacity="0.85" />
-                            <stop offset="1" stop-color="#02060f" stop-opacity="1" />
-                        </linearGradient>
-                    </defs>
-                    <path class="wave-c" d="M0,80  Q360,40 720,80  T1440,80  T2160,80  V240 H0 Z" fill="url(#waveA)" />
-                    <path class="wave-b" d="M0,110 Q360,70 720,110 T1440,110 T2160,110 V240 H0 Z" fill="url(#waveA)" />
-                    <path class="wave-a" d="M0,140 Q360,100 720,140 T1440,140 T2160,140 V240 H0 Z" fill="url(#waveB)" />
-                </svg>
-            </div>
-        </div>
-
-        <div class="hero__shimmer"></div>
+    <!-- Smoke (behind the ship in z, above water in z) -->
+    <div class="hero__smoke" data-parallax-y="0.4" aria-hidden="true">
+        <div class="hero__smoke-puff" style="left:33%; animation-delay: 0s;"></div>
+        <div class="hero__smoke-puff" style="left:43%; animation-delay: 1.6s;"></div>
+        <div class="hero__smoke-puff" style="left:53%; animation-delay: 0.8s;"></div>
+        <div class="hero__smoke-puff" style="left:63%; animation-delay: 2.4s;"></div>
     </div>
 
+    <!-- BIG Titanic, sitting visibly above the waterline -->
+    <div class="hero__ship-wrap" id="heroShip" data-parallax-y="0.4">
+        <svg class="hero__ship" viewBox="0 0 900 220" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+                <linearGradient id="hull" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#1a2538" />
+                    <stop offset="1" stop-color="#04060e" />
+                </linearGradient>
+                <linearGradient id="lights" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#fde7a8" stop-opacity="0.95" />
+                    <stop offset="1" stop-color="#c9a44c" stop-opacity="0" />
+                </linearGradient>
+                <radialGradient id="port" cx="0.5" cy="0.5" r="0.5">
+                    <stop offset="0" stop-color="#fde7a8" />
+                    <stop offset="1" stop-color="#fde7a8" stop-opacity="0" />
+                </radialGradient>
+            </defs>
+
+            <!-- Hull -->
+            <path d="M50,170 C100,160 150,158 220,156 L700,156 C770,158 820,162 850,170 L840,184 C820,192 780,196 730,196 L180,196 C130,196 90,192 65,184 Z" fill="url(#hull)" />
+            <!-- Hull highlight -->
+            <path d="M70,170 L830,170" stroke="#0a1124" stroke-width="0.5" opacity="0.6" />
+            <!-- Decks -->
+            <rect x="180" y="130" width="540" height="28" fill="#1a2538" />
+            <rect x="180" y="130" width="540" height="2"  fill="#0a1124" />
+            <rect x="200" y="140" width="500" height="4" fill="url(#lights)" opacity="0.65"/>
+            <!-- Bridge -->
+            <rect x="200" y="108" width="80" height="22" fill="#1c2841" />
+            <rect x="200" y="108" width="80" height="2" fill="#0a1124" />
+            <!-- Funnels -->
+            <g fill="#1c2841">
+                <rect x="305" y="60"  width="40" height="56" rx="2" />
+                <rect x="395" y="58"  width="40" height="58" rx="2" />
+                <rect x="485" y="58"  width="40" height="58" rx="2" />
+                <rect x="575" y="62"  width="40" height="54" rx="2" />
+            </g>
+            <g fill="#0a1124">
+                <rect x="305" y="60" width="40" height="6" />
+                <rect x="395" y="58" width="40" height="6" />
+                <rect x="485" y="58" width="40" height="6" />
+                <rect x="575" y="62" width="40" height="6" />
+            </g>
+            <!-- Masts and rigging -->
+            <line x1="220" y1="108" x2="220" y2="20" stroke="#0a1124" stroke-width="1.5" />
+            <line x1="690" y1="130" x2="690" y2="40" stroke="#0a1124" stroke-width="1.5" />
+            <line x1="220" y1="20" x2="690" y2="40" stroke="#1c2841" stroke-width="0.5" opacity="0.6" />
+            <!-- Portholes -->
+            <g>
+                <circle cx="240" cy="172" r="6" fill="url(#port)" />
+                <circle cx="280" cy="172" r="6" fill="url(#port)" />
+                <circle cx="320" cy="172" r="6" fill="url(#port)" />
+                <circle cx="360" cy="172" r="6" fill="url(#port)" />
+                <circle cx="420" cy="172" r="6" fill="url(#port)" />
+                <circle cx="460" cy="172" r="6" fill="url(#port)" />
+                <circle cx="500" cy="172" r="6" fill="url(#port)" />
+                <circle cx="540" cy="172" r="6" fill="url(#port)" />
+                <circle cx="600" cy="172" r="6" fill="url(#port)" />
+                <circle cx="640" cy="172" r="6" fill="url(#port)" />
+                <circle cx="680" cy="172" r="6" fill="url(#port)" />
+            </g>
+            <!-- Deck windows -->
+            <g fill="#fde7a8" opacity="0.75">
+                <rect x="210" y="138" width="3" height="5" />
+                <rect x="220" y="138" width="3" height="5" />
+                <rect x="230" y="138" width="3" height="5" />
+                <rect x="240" y="138" width="3" height="5" />
+                <rect x="660" y="138" width="3" height="5" />
+                <rect x="670" y="138" width="3" height="5" />
+                <rect x="680" y="138" width="3" height="5" />
+                <rect x="690" y="138" width="3" height="5" />
+            </g>
+            <!-- Reflection -->
+            <g opacity="0.18" transform="translate(0, 200) scale(1, -0.35)">
+                <rect x="180" y="130" width="540" height="28" fill="#1a2538" />
+                <path d="M50,170 C100,160 150,158 220,156 L700,156 C770,158 820,162 850,170 L840,184 C820,192 780,196 730,196 L180,196 C130,196 90,192 65,184 Z" fill="#1a2538"/>
+            </g>
+        </svg>
+    </div>
+
+    <!-- Ocean (waves + ripples + fish + shimmer) -->
+    <div class="hero__ocean" data-parallax-y="0.6">
+        <div class="hero__waves">
+            <svg viewBox="0 0 1440 240" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                    <linearGradient id="waveA" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0" stop-color="#9ec5ff" stop-opacity="0.5" />
+                        <stop offset="1" stop-color="#9ec5ff" stop-opacity="0" />
+                    </linearGradient>
+                    <linearGradient id="waveB" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0" stop-color="#1a2538" stop-opacity="0.85" />
+                        <stop offset="1" stop-color="#02060f" stop-opacity="1" />
+                    </linearGradient>
+                </defs>
+                <path class="wave-c" d="M0,80  Q360,40 720,80  T1440,80  T2160,80  V240 H0 Z" fill="url(#waveA)" />
+                <path class="wave-b" d="M0,110 Q360,70 720,110 T1440,110 T2160,110 V240 H0 Z" fill="url(#waveA)" />
+                <path class="wave-a" d="M0,140 Q360,100 720,140 T1440,140 T2160,140 V240 H0 Z" fill="url(#waveB)" />
+            </svg>
+        </div>
+        <!-- Surface ripples -->
+        <div class="hero__ripple hero__ripple--a" aria-hidden="true"></div>
+        <div class="hero__ripple hero__ripple--b" aria-hidden="true"></div>
+        <div class="hero__ripple hero__ripple--c" aria-hidden="true"></div>
+        <!-- Distant fish silhouettes near the surface -->
+        <svg class="hero__fish hero__fish--a" aria-hidden="true"><use href="#fish"/></svg>
+        <svg class="hero__fish hero__fish--b" aria-hidden="true"><use href="#fish"/></svg>
+    </div>
+
+    <!-- Wide moonshine column on the water -->
+    <div class="hero__shimmer" data-parallax-y="0.6"></div>
+
     <div class="hero__content">
-        <div class="season-banner" id="seasonBanner">
+        <div class="season-banner">
             <span class="season-banner__ornament tl"></span>
             <span class="season-banner__ornament tr"></span>
             <span class="season-banner__ornament bl"></span>
@@ -159,28 +190,92 @@
     <div class="hero__scroll">Below decks</div>
 </section>
 
-<!-- ICEBERG DIVIDER -->
+<!-- ============================================================
+     ICEBERG / UNDERWATER — full-height parallax scene
+     ============================================================ -->
 <div class="iceberg" id="iceberg" aria-hidden="true">
-    <svg viewBox="0 0 1440 240" preserveAspectRatio="none">
-        <defs>
-            <linearGradient id="ice" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#cfe2ff" stop-opacity="0.4" />
-                <stop offset="0.45" stop-color="#9ec5ff" stop-opacity="0.75" />
-                <stop offset="0.5" stop-color="#9ec5ff" stop-opacity="0.18" />
-                <stop offset="1" stop-color="#9ec5ff" stop-opacity="0" />
-            </linearGradient>
-            <linearGradient id="iceMass" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#1a3a55" stop-opacity="0.5" />
-                <stop offset="1" stop-color="#0b1f3a" stop-opacity="0.05" />
-            </linearGradient>
-        </defs>
-        <polygon points="1080,130 1340,130 1430,240 1000,240" fill="url(#iceMass)" />
-        <polygon points="1100,130 1180,30 1240,90 1300,55 1340,130" fill="url(#ice)" />
-        <polyline points="1180,30 1220,72 1240,90 1280,68 1300,55" fill="none" stroke="#cfe2ff" stroke-opacity="0.5" stroke-width="1.2" />
-        <line x1="0" y1="130" x2="1440" y2="130" stroke="#9ec5ff" stroke-opacity="0.18" stroke-width="1" />
+    <!-- Light rays from the surface -->
+    <div class="iceberg__rays">
+        <div class="iceberg__ray iceberg__ray--a" style="--sx: -6deg;"></div>
+        <div class="iceberg__ray iceberg__ray--b" style="--sx: -3deg;"></div>
+        <div class="iceberg__ray iceberg__ray--c" style="--sx: 2deg;"></div>
+        <div class="iceberg__ray iceberg__ray--d" style="--sx: 6deg;"></div>
+    </div>
+
+    <!-- Drifting particles -->
+    <div class="iceberg__particle"></div>
+    <div class="iceberg__particle"></div>
+    <div class="iceberg__particle"></div>
+    <div class="iceberg__particle"></div>
+    <div class="iceberg__particle"></div>
+    <div class="iceberg__particle"></div>
+
+    <!-- Distant ship on the horizon (small, ominous) -->
+    <svg class="iceberg__distant-ship" viewBox="0 0 900 220" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M50,170 C100,160 150,158 220,156 L700,156 C770,158 820,162 850,170 L840,184 C820,192 780,196 730,196 L180,196 C130,196 90,192 65,184 Z" fill="#0b1a2c" />
+        <rect x="180" y="130" width="540" height="28" fill="#0b1a2c" />
+        <g fill="#0b1a2c">
+            <rect x="305" y="60"  width="40" height="56" />
+            <rect x="395" y="58"  width="40" height="58" />
+            <rect x="485" y="58"  width="40" height="58" />
+            <rect x="575" y="62"  width="40" height="54" />
+        </g>
+        <g fill="#fde7a8" opacity="0.55">
+            <rect x="240" y="170" width="3" height="3" />
+            <rect x="280" y="170" width="3" height="3" />
+            <rect x="320" y="170" width="3" height="3" />
+            <rect x="460" y="170" width="3" height="3" />
+            <rect x="540" y="170" width="3" height="3" />
+            <rect x="640" y="170" width="3" height="3" />
+        </g>
     </svg>
-    <div class="iceberg__flash"></div>
+
+    <!-- Underwater fish at varying depths -->
+    <svg class="iceberg__fish iceberg__fish--a" aria-hidden="true"><use href="#fish"/></svg>
+    <svg class="iceberg__fish iceberg__fish--b" aria-hidden="true"><use href="#fish"/></svg>
+    <svg class="iceberg__fish iceberg__fish--c" aria-hidden="true"><use href="#fish"/></svg>
+    <svg class="iceberg__fish iceberg__fish--d" aria-hidden="true"><use href="#fish"/></svg>
+    <svg class="iceberg__fish iceberg__fish--e" aria-hidden="true"><use href="#fish"/></svg>
+
+    <!-- The MASSIVE iceberg -->
+    <div class="iceberg__svg">
+        <svg viewBox="0 0 1440 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+                <linearGradient id="iceTip" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0"    stop-color="#dfeaff" stop-opacity="0.95" />
+                    <stop offset="0.4"  stop-color="#9ec5ff" stop-opacity="0.85" />
+                    <stop offset="1"    stop-color="#5b87b8" stop-opacity="0.75" />
+                </linearGradient>
+                <linearGradient id="iceMass" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0"   stop-color="#5b87b8" stop-opacity="0.7" />
+                    <stop offset="0.5" stop-color="#274a72" stop-opacity="0.55" />
+                    <stop offset="1"   stop-color="#0b1f3a" stop-opacity="0.15" />
+                </linearGradient>
+            </defs>
+
+            <!-- Waterline -->
+            <line x1="0" y1="220" x2="1440" y2="220" stroke="#9ec5ff" stroke-opacity="0.25" stroke-width="1.5" />
+
+            <!-- Above-water tip (BIG) -->
+            <polygon points="700,220 820,30 920,160 1020,80 1120,220" fill="url(#iceTip)" />
+            <!-- Highlight ridge -->
+            <polyline points="820,30 880,110 920,160 980,110 1020,80" fill="none" stroke="#ffffff" stroke-opacity="0.7" stroke-width="2" />
+
+            <!-- Underwater mass (HUGE) -->
+            <polygon points="600,220 1180,220 1340,560 1320,800 360,800 280,580" fill="url(#iceMass)" />
+            <!-- Inner glow lines on the underwater mass -->
+            <polyline points="700,260 820,400 940,500 1080,420 1200,360" fill="none" stroke="#cfe2ff" stroke-opacity="0.25" stroke-width="1" />
+            <polyline points="650,360 800,500 1000,640 1240,500" fill="none" stroke="#cfe2ff" stroke-opacity="0.18" stroke-width="1" />
+
+            <!-- Foam/spray at the waterline -->
+            <ellipse cx="700"  cy="222" rx="60"  ry="3" fill="#ffffff" opacity="0.4" />
+            <ellipse cx="900"  cy="222" rx="100" ry="4" fill="#ffffff" opacity="0.5" />
+            <ellipse cx="1120" cy="222" rx="60"  ry="3" fill="#ffffff" opacity="0.4" />
+        </svg>
+    </div>
+
     <div class="iceberg__caption">— iceberg, right ahead —</div>
+    <div class="iceberg__flash"></div>
 </div>
 
 <!-- POSTS -->

@@ -189,21 +189,22 @@ function renderDeck(group, season) {
 }
 
 /* -------------------------------------------------------------
-   Scroll-driven hero camera
-   - One rAF-throttled handler, one transform per frame on the
-     camera, one transform on the stars layer for parallax.
-   - All animations are GPU-composited (transform + opacity only).
+   True per-layer parallax driven by `data-parallax-y` (a number).
+   One scroll listener, one rAF per frame. We only update layers
+   that are within the visible window.
    ------------------------------------------------------------- */
-function bindHeroCamera() {
-  const camera = document.getElementById('heroCamera');
-  const stars  = document.getElementById('heroStars');
-  const ship   = document.getElementById('heroShip');
-  const hero   = document.getElementById('hero');
-  if (!camera || !hero) return;
+function bindParallax() {
+  const layers = Array.from(document.querySelectorAll('[data-parallax-y]'));
+  if (!layers.length) return;
+
+  // Cache the parallax factor + the offset top of each layer's section.
+  const items = layers.map((el) => {
+    const factor = parseFloat(el.dataset.parallaxY) || 0;
+    return { el, factor, section: el.closest('.hero, .iceberg') || el.parentElement };
+  });
 
   let scheduled = false;
   let lastY = -1;
-  const heroH = () => hero.offsetHeight || window.innerHeight;
 
   function update() {
     scheduled = false;
@@ -211,18 +212,16 @@ function bindHeroCamera() {
     if (y === lastY) return;
     lastY = y;
 
-    const h = heroH();
-    const t = Math.min(1, Math.max(0, y / h));   // 0..1 within hero
+    const vh = window.innerHeight;
 
-    // Camera dives: zooms in 1.0 -> 1.18 and shifts up while sky darkens.
-    camera.style.transform = `translate3d(0, ${-y * 0.4}px, 0) scale(${1 + t * 0.18})`;
-    camera.style.opacity = String(1 - t * 0.55);
-
-    // Stars parallax slower than the camera (illusion of distance)
-    if (stars) stars.style.transform = `translate3d(0, ${y * 0.18}px, 0)`;
-
-    // Ship parallaxes faster — as if you're zooming past it
-    if (ship) ship.style.transform = `translate3d(-50%, ${y * -0.12}px, 0)`;
+    for (const { el, factor, section } of items) {
+      const r = section.getBoundingClientRect();
+      if (r.bottom < -200 || r.top > vh + 200) continue; // off-screen, skip
+      // Use the section's relative scroll position so the parallax "resets"
+      // at the top of each section.
+      const rel = -r.top;
+      el.style.transform = `translate3d(0, ${rel * factor * -0.35}px, 0)`;
+    }
   }
 
   window.addEventListener('scroll', () => {
@@ -235,6 +234,22 @@ function bindHeroCamera() {
   update();
 }
 
+/* Pause animations in any .hero / .iceberg section that isn't on-screen */
+function bindVisibilityPause() {
+  if (!('IntersectionObserver' in window)) return;
+  const targets = document.querySelectorAll('.hero, .iceberg');
+  if (!targets.length) return;
+
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      e.target.classList.toggle('is-visible', e.isIntersecting);
+    }
+  }, { threshold: 0 });
+
+  targets.forEach((t) => io.observe(t));
+}
+
+/* Reveal posts / deck headers / iceberg caption as they scroll into view */
 function bindRevealObserver() {
   if (!('IntersectionObserver' in window)) return;
   const io = new IntersectionObserver((entries) => {
@@ -287,7 +302,8 @@ async function load() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  bindHeroCamera();
+  bindVisibilityPause();
+  bindParallax();
   bindRevealObserver();
   load();
 });
