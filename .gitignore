@@ -42,3 +42,13 @@ override.tf.json
 .terraformrc
 terraform.rc
 *.tfplan
+
+# Node / Vite
+node_modules/
+admin/dist/
+
+# Compiled Go lambdas (built locally or in CI; checked into S3 via terraform)
+lambdas/**/bootstrap
+
+# Go vendor cache (we use modules)
+vendor/

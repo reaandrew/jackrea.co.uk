@@ -17,9 +17,9 @@
 
     <style>
         pre {
-            white-space: pre-wrap; /* Allows wrapping */
-            word-wrap: break-word; /* Ensures words break if necessary */
-            overflow-wrap: break-word; /* More compatibility for wrapping */
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
         }
     </style>
 </head>
@@ -30,94 +30,13 @@
 </header>
 
 <main class="max-w-2xl mx-auto mt-6 p-4 bg-white rounded-lg shadow-md border border-blue-500">
-
-
-    <article class="mb-6 border-b pb-4 border-blue-400">
-        <h2 class="text-2xl font-bold text-blue-700">
-            I learnt how to make 10 circles using loops.
-        </h2>
-        <p>
-            Here I am trying to make different patterns.
-        </p>
-        <img src="images/jacks_lesson_3.png" width="100%"/>
-        <p>
-            <code>
-                <pre>
-    from libs import easy_shapes
-
-    easy_shapes.setup()
-
-
-    # Jacks work here ...
-    easy_shapes.draw_circle(101,101,100,"green")
-
-    for i in range(0,10):
-        easy_shapes.draw_circle(101*i,101,100,"blue")
-
-    easy_shapes.finish()  # Keep window open
-                </pre>
-            </code>
-        </p>
-        <p class="text-sm text-gray-500 mt-2">Published on: March 20, 2025</p>
-    </article>
-
-    <article class="mb-6 border-b pb-4 border-blue-400">
-        <h2 class="text-2xl font-bold text-blue-700">
-            A coding program that you can make shapes.
-        </h2>
-        <p>
-            You can make shapes just using coding.
-        </p>
-        <img src="images/shapes.png" width="100%"/>
-        <p>
-            <code>
-                <pre>
-        from libs import easy_shapes
-
-        easy_shapes.setup()
-        easy_shapes.draw_circle(100, 100, 50, "red")
-        easy_shapes.draw_square(200, 100, 60, "blue")
-        easy_shapes.draw_triangle(300, 200, 80, "green")
-        easy_shapes.draw_star(400, 100, 50, "yellow")
-
-        # Jack's work here ...
-        easy_shapes.draw_circle(101, 101, 100, "green")
-        easy_shapes.draw_circle(150, 150, 100, "blue")
-
-        easy_shapes.finish()
-                </pre>
-            </code>
-        </p>
-        <p class="text-sm text-gray-500 mt-2">Published on: March 17, 2025</p>
-    </article>
-
-    <article class="mb-6 border-b pb-4 border-blue-400">
-        <h2 class="text-2xl font-bold text-blue-700">
-            My first Python function
-        </h2>
-        <p class="text-gray-700 mt-2">
-            This Python function will multiply two numbers I give it.
-        </p>
-        <p class="text-gray-700 mt-4">
-            <code>
-                <pre>
-    def multiply(number1, number2):
-        print(number1 * number2)
-
-    if __name__ == '__main__':
-        multiply(2, 4)
-        multiply(16, 18)
-        multiply(1234, 1234567)
-                </pre>
-            </code>
-        </p>
-        <p class="text-sm text-gray-500 mt-2">Published on: March 15, 2025</p>
-    </article>
-
+    <p class="text-slate-500">Loading posts…</p>
 </main>
 
 <footer class="text-center p-4 mt-6 bg-blue-900 text-white">
     <p>&copy; 2025 Jack's Blog.</p>
 </footer>
+
+<script src="/scripts/blog.js"></script>
 </body>
 </html>

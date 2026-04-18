@@ -1,5 +1,9 @@
 locals {
-  domain     = "blog.jackrea.co.uk"
+  account_id   = "276447169330"
+  domain       = "blog.jackrea.co.uk"
+  api_domain   = "api.jackrea.co.uk"
+  admin_domain = "admin.jackrea.co.uk"
+  project      = "jackrea-blog"
   site_root  = "${path.module}/.."
   site_files = toset([
     for f in setunion(
