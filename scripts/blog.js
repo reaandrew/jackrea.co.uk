@@ -66,26 +66,17 @@ function shade(hex, amount) {
   return '#' + ((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1);
 }
 
-// Split a heading into per-character spans for staggered animated reveal.
-function splitChars(el, baseDelayMs = 600, perCharMs = 60) {
+function splitChars(el, baseDelayMs = 250, perCharMs = 70) {
   if (!el) return;
   const text = el.textContent;
   el.textContent = '';
   let i = 0;
   for (const ch of text) {
-    if (ch === ' ') {
-      const sp = document.createElement('span');
-      sp.className = 'ch space';
-      sp.innerHTML = '&nbsp;';
-      sp.style.animationDelay = (baseDelayMs + i * perCharMs) + 'ms';
-      el.appendChild(sp);
-    } else {
-      const sp = document.createElement('span');
-      sp.className = 'ch';
-      sp.textContent = ch;
-      sp.style.animationDelay = (baseDelayMs + i * perCharMs) + 'ms';
-      el.appendChild(sp);
-    }
+    const sp = document.createElement('span');
+    sp.className = ch === ' ' ? 'ch space' : 'ch';
+    sp.innerHTML = ch === ' ' ? '&nbsp;' : ch;
+    sp.style.animationDelay = (baseDelayMs + i * perCharMs) + 'ms';
+    el.appendChild(sp);
     i++;
   }
 }
@@ -197,43 +188,53 @@ function renderDeck(group, season) {
   return section;
 }
 
-// Mouse-driven parallax on the hero — subtle depth tilt.
-function bindMouseParallax() {
-  const hero = document.getElementById('hero');
-  if (!hero) return;
-  const layers = hero.querySelectorAll('[data-parallax]');
-  if (!layers.length) return;
+/* -------------------------------------------------------------
+   Scroll-driven hero camera
+   - One rAF-throttled handler, one transform per frame on the
+     camera, one transform on the stars layer for parallax.
+   - All animations are GPU-composited (transform + opacity only).
+   ------------------------------------------------------------- */
+function bindHeroCamera() {
+  const camera = document.getElementById('heroCamera');
+  const stars  = document.getElementById('heroStars');
+  const ship   = document.getElementById('heroShip');
+  const hero   = document.getElementById('hero');
+  if (!camera || !hero) return;
 
-  const isCoarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-  if (isCoarse) return;
+  let scheduled = false;
+  let lastY = -1;
+  const heroH = () => hero.offsetHeight || window.innerHeight;
 
-  let raf = 0;
-  let tx = 0, ty = 0;
-  hero.addEventListener('mousemove', (e) => {
-    const r = hero.getBoundingClientRect();
-    tx = ((e.clientX - r.left) / r.width  - 0.5) * 2; // -1..1
-    ty = ((e.clientY - r.top)  / r.height - 0.5) * 2;
-    if (!raf) raf = requestAnimationFrame(apply);
-  });
-  hero.addEventListener('mouseleave', () => {
-    tx = 0; ty = 0;
-    if (!raf) raf = requestAnimationFrame(apply);
-  });
+  function update() {
+    scheduled = false;
+    const y = window.scrollY;
+    if (y === lastY) return;
+    lastY = y;
 
-  function apply() {
-    raf = 0;
-    layers.forEach((el) => {
-      const depth = parseFloat(el.dataset.parallax) || 0;
-      const dx = -tx * depth * 16;
-      const dy = -ty * depth * 12;
-      el.style.transform = (el.classList.contains('hero__ship-wrap'))
-        ? `translateX(calc(-50% + ${dx}px)) translateY(${dy}px)`
-        : `translate3d(${dx}px, ${dy}px, 0)`;
-    });
+    const h = heroH();
+    const t = Math.min(1, Math.max(0, y / h));   // 0..1 within hero
+
+    // Camera dives: zooms in 1.0 -> 1.18 and shifts up while sky darkens.
+    camera.style.transform = `translate3d(0, ${-y * 0.4}px, 0) scale(${1 + t * 0.18})`;
+    camera.style.opacity = String(1 - t * 0.55);
+
+    // Stars parallax slower than the camera (illusion of distance)
+    if (stars) stars.style.transform = `translate3d(0, ${y * 0.18}px, 0)`;
+
+    // Ship parallaxes faster — as if you're zooming past it
+    if (ship) ship.style.transform = `translate3d(-50%, ${y * -0.12}px, 0)`;
   }
+
+  window.addEventListener('scroll', () => {
+    if (!scheduled) {
+      scheduled = true;
+      requestAnimationFrame(update);
+    }
+  }, { passive: true });
+
+  update();
 }
 
-// IntersectionObserver to add .is-seen for reveal animations.
 function bindRevealObserver() {
   if (!('IntersectionObserver' in window)) return;
   const io = new IntersectionObserver((entries) => {
@@ -251,7 +252,6 @@ function bindRevealObserver() {
     if (ice && !ice.classList.contains('is-seen')) io.observe(ice);
   };
   watch();
-  // Re-scan once content is rendered async.
   setTimeout(watch, 200);
   setTimeout(watch, 1200);
 }
@@ -287,7 +287,7 @@ async function load() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  bindMouseParallax();
+  bindHeroCamera();
   bindRevealObserver();
   load();
 });
