@@ -19,14 +19,14 @@ function Shell({ children }) {
   return (
     <div className="min-h-screen flex">
       <aside className="hidden md:flex md:flex-col w-64 fixed inset-y-4 left-4 rounded-2xl glass-strong overflow-hidden">
-        <div className="px-5 py-5 flex items-center gap-3 border-b border-white/5">
-          <span className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-cyan-400 text-white text-base font-bold shadow-lg shadow-violet-500/30">
+        <div className="px-5 py-5 flex items-center gap-3 border-b border-toxic-500/10">
+          <span className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl bg-toxic-500 text-pitch-900 text-base font-black shadow-lg shadow-toxic-500/40">
             JB
-            <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-night-500" />
+            <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-toxic-300 ring-2 ring-pitch-900 shadow-[0_0_8px] shadow-toxic-400" />
           </span>
           <div>
             <div className="text-sm font-semibold text-white">Jack's Blog</div>
-            <div className="text-[11px] uppercase tracking-wider text-slate-400">Admin</div>
+            <div className="text-[10px] uppercase tracking-widest text-toxic-400 text-glow">// admin</div>
           </div>
         </div>
 
@@ -35,19 +35,19 @@ function Shell({ children }) {
           <NavItem to="/posts/new" label="New post" icon="plus" />
         </nav>
 
-        <div className="p-3 border-t border-white/5 space-y-1">
+        <div className="p-3 border-t border-toxic-500/10 space-y-1">
           <a
             href="https://blog.jackrea.co.uk"
             target="_blank"
             rel="noreferrer"
-            className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-slate-300 hover:bg-white/5 hover:text-white transition"
+            className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-emerald-200/70 hover:bg-toxic-500/10 hover:text-toxic-300 transition"
           >
             <Icon name="external" className="h-4 w-4" />
             <span>Visit site</span>
           </a>
           <button
             onClick={() => { clearToken(); navigate('/login'); }}
-            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-slate-400 hover:bg-white/5 hover:text-white transition"
+            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-emerald-200/50 hover:bg-toxic-500/10 hover:text-toxic-300 transition"
           >
             <Icon name="logout" className="h-4 w-4" />
             <span>Sign out</span>
@@ -58,14 +58,15 @@ function Shell({ children }) {
       <div className="flex-1 md:pl-72">
         <header className="md:hidden sticky top-0 z-20 m-3 rounded-xl glass-strong px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-gradient-to-br from-violet-500 to-cyan-400 text-white text-xs font-bold">JB</span>
-            <span className="font-semibold text-white text-sm">Jack's Blog Admin</span>
+            <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-toxic-500 text-pitch-900 text-xs font-black">JB</span>
+            <span className="font-semibold text-white text-sm">Jack's Blog<span className="text-toxic-400 text-glow">.</span></span>
           </div>
           <button
             onClick={() => { clearToken(); navigate('/login'); }}
-            className="text-xs text-slate-300"
+            aria-label="Sign out"
+            className="text-emerald-200/70 hover:text-toxic-300"
           >
-            Sign out
+            <Icon name="logout" className="h-5 w-5" />
           </button>
         </header>
         <main className="px-4 sm:px-8 py-6 sm:py-10 max-w-5xl mx-auto">{children}</main>
@@ -80,16 +81,16 @@ function NavItem({ to, label, icon, end }) {
       to={to}
       end={end}
       className={({ isActive }) =>
-        `relative flex items-center gap-2.5 px-3 py-2.5 rounded-lg transition group ${
+        `relative flex items-center gap-2.5 px-3 py-2.5 rounded-lg transition group border ${
           isActive
-            ? 'bg-gradient-to-r from-violet-500/20 to-cyan-400/10 text-white border border-violet-400/30'
-            : 'text-slate-300 hover:bg-white/5 hover:text-white border border-transparent'
+            ? 'bg-toxic-500/12 text-toxic-300 border-toxic-500/35 text-glow'
+            : 'text-emerald-200/70 hover:bg-toxic-500/8 hover:text-toxic-300 border-transparent'
         }`
       }
     >
       {({ isActive }) => (
         <>
-          {isActive && <span className="absolute left-0 top-1/2 -translate-y-1/2 h-6 w-0.5 rounded-r bg-gradient-to-b from-violet-400 to-cyan-400" />}
+          {isActive && <span className="absolute left-0 top-1/2 -translate-y-1/2 h-6 w-0.5 rounded-r bg-toxic-400 shadow-[0_0_8px] shadow-toxic-400" />}
           <Icon name={icon} className="h-4 w-4" />
           <span>{label}</span>
         </>

@@ -9,6 +9,7 @@ import CodeBlockLowlight from '@tiptap/extension-code-block-lowlight';
 import { common, createLowlight } from 'lowlight';
 import { createPost, updatePost, getPost, uploadMedia } from '../api';
 import { Icon } from '../components/Icon.jsx';
+import { PromptDialog } from '../components/Modal.jsx';
 
 const lowlight = createLowlight(common);
 
@@ -26,6 +27,7 @@ export default function Editor() {
   const [busy, setBusy] = useState(false);
   const [savedAt, setSavedAt] = useState(null);
   const [loading, setLoading] = useState(!!id);
+  const [linkPrompt, setLinkPrompt] = useState({ open: false, value: '' });
   const fileRef = useRef(null);
 
   const editor = useEditor({
@@ -83,9 +85,27 @@ export default function Editor() {
     }
   }
 
+  function openLinkPrompt() {
+    if (!editor) return;
+    const current = editor.getAttributes('link').href || '';
+    setLinkPrompt({ open: true, value: current });
+  }
+
+  function applyLink(url) {
+    if (!editor) return;
+    setLinkPrompt({ open: false, value: '' });
+    if (url === '') {
+      editor.chain().focus().unsetLink().run();
+    } else {
+      editor.chain().focus().setLink({ href: url }).run();
+    }
+  }
+
   if (loading) {
     return (
-      <div className="glass rounded-2xl p-12 text-center text-slate-400">Loading…</div>
+      <div className="glass rounded-2xl p-12 text-center text-emerald-200/40 font-mono text-sm">
+        [ loading… ]
+      </div>
     );
   }
 
@@ -94,16 +114,16 @@ export default function Editor() {
       <div className="flex items-center justify-between gap-3">
         <Link
           to="/"
-          className="inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-white transition"
+          className="inline-flex items-center gap-1.5 text-sm text-emerald-200/60 hover:text-toxic-300 transition"
         >
           <Icon name="back" />
           All posts
         </Link>
         <div className="flex items-center gap-2">
           {savedAt && (
-            <span className="hidden sm:inline-flex items-center gap-1 text-xs text-emerald-300">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px] shadow-emerald-400" />
-              Saved {fmt.format(savedAt)}
+            <span className="hidden sm:inline-flex items-center gap-1 text-xs text-toxic-300 font-mono">
+              <span className="h-1.5 w-1.5 rounded-full bg-toxic-400 shadow-[0_0_8px] shadow-toxic-400" />
+              saved {fmt.format(savedAt)}
             </span>
           )}
           <select
@@ -117,7 +137,7 @@ export default function Editor() {
           <button
             onClick={save}
             disabled={busy}
-            className="inline-flex items-center gap-1.5 bg-gradient-to-r from-violet-500 to-cyan-400 hover:from-violet-400 hover:to-cyan-300 text-white rounded-lg px-4 py-2 text-sm font-medium disabled:opacity-50 transition shadow-lg shadow-violet-500/30"
+            className="inline-flex items-center gap-1.5 bg-toxic-500 hover:bg-toxic-400 text-pitch-900 rounded-lg px-4 py-2 text-sm font-bold uppercase tracking-wider disabled:opacity-50 transition shadow-lg shadow-toxic-500/40"
           >
             <Icon name="save" />
             <span className="hidden sm:inline">{busy ? 'Saving…' : id ? 'Save' : 'Create'}</span>
@@ -130,13 +150,13 @@ export default function Editor() {
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="Post title"
-          className="block w-full text-3xl font-semibold text-white placeholder-slate-500 px-6 pt-6 pb-3 border-0 focus:outline-none bg-transparent tracking-tight"
+          className="block w-full text-3xl font-semibold text-white placeholder-emerald-200/20 px-6 pt-6 pb-3 border-0 focus:outline-none bg-transparent tracking-tight"
         />
-        <div className="px-6 pb-4 grid grid-cols-1 sm:grid-cols-2 gap-3 border-b border-white/5">
+        <div className="px-6 pb-4 grid grid-cols-1 sm:grid-cols-2 gap-3 border-b border-toxic-500/10">
           <Field label="Slug" placeholder="auto from title" value={slug} onChange={setSlug} />
           <Field label="Summary" placeholder="Short description" value={summary} onChange={setSummary} />
         </div>
-        <Toolbar editor={editor} onImage={() => fileRef.current?.click()} />
+        <Toolbar editor={editor} onImage={() => fileRef.current?.click()} onLink={openLinkPrompt} />
         <EditorContent editor={editor} />
       </div>
 
@@ -151,6 +171,17 @@ export default function Editor() {
           e.target.value = '';
         }}
       />
+
+      <PromptDialog
+        open={linkPrompt.open}
+        title={linkPrompt.value ? 'Edit link' : 'Insert link'}
+        label="URL"
+        placeholder="https://…"
+        defaultValue={linkPrompt.value}
+        confirmLabel={linkPrompt.value ? 'Update' : 'Insert'}
+        onSubmit={applyLink}
+        onCancel={() => setLinkPrompt({ open: false, value: '' })}
+      />
     </div>
   );
 }
@@ -158,7 +189,7 @@ export default function Editor() {
 function Field({ label, value, onChange, placeholder }) {
   return (
     <label className="block">
-      <span className="block text-[11px] uppercase tracking-wider text-slate-400 mb-1">{label}</span>
+      <span className="block text-[10px] uppercase tracking-widest text-toxic-500/70 mb-1 font-bold">{label}</span>
       <input
         value={value}
         placeholder={placeholder}
@@ -169,10 +200,10 @@ function Field({ label, value, onChange, placeholder }) {
   );
 }
 
-function Toolbar({ editor, onImage }) {
+function Toolbar({ editor, onImage, onLink }) {
   if (!editor) return null;
   return (
-    <div className="sticky top-0 z-10 bg-night-200/80 backdrop-blur-md border-b border-white/5 px-3 py-2 flex flex-wrap items-center gap-1">
+    <div className="sticky top-0 z-10 bg-pitch-900/85 backdrop-blur-md border-b border-toxic-500/15 px-3 py-2 flex flex-wrap items-center gap-1">
       <Group>
         <Btn active={editor.isActive('bold')}    onClick={() => editor.chain().focus().toggleBold().run()}    title="Bold"><Icon name="bold" /></Btn>
         <Btn active={editor.isActive('italic')}  onClick={() => editor.chain().focus().toggleItalic().run()}  title="Italic"><Icon name="italic" /></Btn>
@@ -200,20 +231,7 @@ function Toolbar({ editor, onImage }) {
       <Sep />
 
       <Group>
-        <Btn
-          active={editor.isActive('link')}
-          onClick={() => {
-            const prev = editor.getAttributes('link').href || '';
-            const url = prompt('Link URL', prev);
-            if (url === null) return;
-            if (url === '') {
-              editor.chain().focus().unsetLink().run();
-            } else {
-              editor.chain().focus().setLink({ href: url }).run();
-            }
-          }}
-          title="Link"
-        ><Icon name="link" /></Btn>
+        <Btn active={editor.isActive('link')} onClick={onLink} title="Link"><Icon name="link" /></Btn>
         <Btn onClick={onImage} title="Insert image"><Icon name="image" /></Btn>
       </Group>
 
@@ -232,7 +250,7 @@ function Group({ children }) {
 }
 
 function Sep() {
-  return <span className="w-px self-stretch bg-white/10 mx-1" />;
+  return <span className="w-px self-stretch bg-toxic-500/15 mx-1" />;
 }
 
 function Btn({ active, onClick, children, title }) {
@@ -244,8 +262,8 @@ function Btn({ active, onClick, children, title }) {
       aria-label={title}
       className={`inline-flex items-center justify-center min-w-10 h-10 px-2.5 rounded-lg transition ${
         active
-          ? 'bg-gradient-to-r from-violet-500/30 to-cyan-400/20 text-white border border-violet-400/40'
-          : 'text-slate-300 hover:bg-white/10 hover:text-white border border-transparent'
+          ? 'bg-toxic-500/20 text-toxic-300 border border-toxic-500/50 text-glow'
+          : 'text-emerald-200/70 hover:bg-toxic-500/10 hover:text-toxic-300 border border-transparent'
       }`}
     >
       {children}
