@@ -63,7 +63,16 @@ func handler(ctx context.Context, req events.APIGatewayV2HTTPRequest) (events.AP
 		return httputil.JSON(200, p), nil
 	}
 
-	all, err := posts.ListPublished(ctx, 100)
+	seasonFilter := req.QueryStringParameters["season"]
+	var (
+		all []store.Post
+		err error
+	)
+	if seasonFilter != "" {
+		all, err = posts.ListPublishedBySeason(ctx, seasonFilter, 100)
+	} else {
+		all, err = posts.ListPublished(ctx, 100)
+	}
 	if err != nil {
 		log.Printf("list: %v", err)
 		return httputil.Error(500, "list failed"), nil

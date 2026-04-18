@@ -63,6 +63,8 @@ export async function getPost(id) {
     status: firstProp(json, 'post-status') || 'published',
     slug: firstProp(json, 'mp-slug'),
     categories: arrayProp(json, 'category'),
+    season_id: firstProp(json, 'mp-season'),
+    deck: firstProp(json, 'mp-deck'),
   };
 }
 
@@ -74,7 +76,7 @@ function arrayProp(j, k) {
   return j?.properties?.[k] ?? [];
 }
 
-export async function createPost({ title, content, status, slug, summary, categories }) {
+export async function createPost({ title, content, status, slug, summary, categories, season_id, deck }) {
   const body = {
     type: ['h-entry'],
     properties: {
@@ -84,6 +86,8 @@ export async function createPost({ title, content, status, slug, summary, catego
       'post-status': [status || 'published'],
       'mp-slug': slug ? [slug] : undefined,
       category: categories?.length ? categories : undefined,
+      'mp-season': season_id ? [season_id] : undefined,
+      'mp-deck': deck ? [deck] : undefined,
     },
   };
   Object.keys(body.properties).forEach((k) => body.properties[k] === undefined && delete body.properties[k]);
@@ -103,6 +107,8 @@ export async function updatePost(id, props) {
   if (props.status !== undefined) replace['post-status'] = [props.status];
   if (props.slug !== undefined) replace['mp-slug'] = [props.slug];
   if (props.categories !== undefined) replace.category = props.categories;
+  if (props.season_id !== undefined) replace['mp-season'] = [props.season_id];
+  if (props.deck !== undefined) replace['mp-deck'] = [props.deck];
   const body = { action: 'update', url, replace };
   const res = await request('/micropub', { method: 'POST', body: JSON.stringify(body) });
   if (!res.ok) throw new Error('update failed');
@@ -123,4 +129,44 @@ export async function uploadMedia(file) {
   const res = await request('/micropub/media', { method: 'POST', body: fd });
   if (!res.ok) throw new Error('upload failed');
   return res.headers.get('Location');
+}
+
+// Seasons (admin)
+export async function listSeasons() {
+  const res = await request('/admin/seasons');
+  if (!res.ok) throw new Error('seasons list failed');
+  return res.json();
+}
+
+export async function getSeason(id) {
+  const res = await request(`/admin/seasons/${id}`);
+  if (!res.ok) throw new Error('season get failed');
+  return res.json();
+}
+
+export async function createSeason(data) {
+  const res = await request('/admin/seasons', { method: 'POST', body: JSON.stringify(data) });
+  if (!res.ok) throw new Error('season create failed');
+  return res.json();
+}
+
+export async function updateSeason(id, data) {
+  const res = await request(`/admin/seasons/${id}`, { method: 'PUT', body: JSON.stringify(data) });
+  if (!res.ok) throw new Error('season update failed');
+  return res.json();
+}
+
+export async function deleteSeason(id) {
+  const res = await request(`/admin/seasons/${id}`, { method: 'DELETE' });
+  if (!res.ok) throw new Error('season delete failed');
+}
+
+// Public season endpoints (used by the admin to mirror the public view)
+const API_BASE = import.meta.env.VITE_API_BASE || 'https://api.jackrea.co.uk';
+
+export async function getActiveSeason() {
+  const res = await fetch(`${API_BASE}/seasons/scope/active`);
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error('active season fetch failed');
+  return res.json();
 }

@@ -1,8 +1,9 @@
 locals {
-  lambda_names = ["authorizer", "auth-login", "micropub", "micropub-media", "posts-public"]
+  lambda_names = ["authorizer", "auth-login", "micropub", "micropub-media", "posts-public", "seasons", "seasons-public"]
   lambda_envs_common = {
     POSTS_TABLE          = aws_dynamodb_table.posts.name
     TOKENS_TABLE         = aws_dynamodb_table.tokens.name
+    SEASONS_TABLE        = aws_dynamodb_table.seasons.name
     CONTENT_BUCKET       = aws_s3_bucket.content.id
     MEDIA_BUCKET         = aws_s3_bucket.website.id
     MEDIA_PREFIX         = "media"

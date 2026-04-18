@@ -7,7 +7,7 @@ import LinkExt from '@tiptap/extension-link';
 import Placeholder from '@tiptap/extension-placeholder';
 import CodeBlockLowlight from '@tiptap/extension-code-block-lowlight';
 import { common, createLowlight } from 'lowlight';
-import { createPost, updatePost, getPost, uploadMedia } from '../api';
+import { createPost, updatePost, getPost, uploadMedia, listSeasons } from '../api';
 import { Icon } from '../components/Icon.jsx';
 import { PromptDialog } from '../components/Modal.jsx';
 
@@ -24,11 +24,29 @@ export default function Editor() {
   const [slug, setSlug] = useState('');
   const [summary, setSummary] = useState('');
   const [status, setStatus] = useState('published');
+  const [seasonId, setSeasonId] = useState('');
+  const [deck, setDeck] = useState('');
+  const [seasons, setSeasons] = useState([]);
   const [busy, setBusy] = useState(false);
   const [savedAt, setSavedAt] = useState(null);
   const [loading, setLoading] = useState(!!id);
   const [linkPrompt, setLinkPrompt] = useState({ open: false, value: '' });
   const fileRef = useRef(null);
+
+  useEffect(() => {
+    listSeasons().then((r) => {
+      const all = r.seasons || [];
+      setSeasons(all);
+      // For new posts, default to the active season
+      if (!id && !seasonId) {
+        const act = all.find((s) => s.status === 'active');
+        if (act) setSeasonId(act.id);
+      }
+    }).catch(() => {});
+  }, [id]);
+
+  const currentSeason = seasons.find((s) => s.id === seasonId);
+  const decks = currentSeason?.decks || [];
 
   const editor = useEditor({
     extensions: [
@@ -55,6 +73,8 @@ export default function Editor() {
         setSlug(p.slug || '');
         setSummary(p.summary || '');
         setStatus(p.status || 'published');
+        setSeasonId(p.season_id || '');
+        setDeck(p.deck || '');
         editor.commands.setContent(p.content || '', false);
       } finally {
         setLoading(false);
@@ -73,10 +93,11 @@ export default function Editor() {
     setBusy(true);
     try {
       const content = editor.getHTML();
+      const payload = { title, content, summary, status, slug, season_id: seasonId, deck };
       if (id) {
-        await updatePost(id, { title, content, summary, status, slug });
+        await updatePost(id, payload);
       } else {
-        const { id: newId } = await createPost({ title, content, summary, status, slug });
+        const { id: newId } = await createPost(payload);
         navigate(`/posts/${newId}`, { replace: true });
       }
       setSavedAt(new Date());
@@ -155,6 +176,35 @@ export default function Editor() {
         <div className="px-6 pb-4 grid grid-cols-1 sm:grid-cols-2 gap-3 border-b border-toxic-500/10">
           <Field label="Slug" placeholder="auto from title" value={slug} onChange={setSlug} />
           <Field label="Summary" placeholder="Short description" value={summary} onChange={setSummary} />
+        </div>
+        <div className="px-6 pb-4 grid grid-cols-1 sm:grid-cols-2 gap-3 border-b border-toxic-500/10">
+          <label className="block">
+            <span className="block text-[10px] uppercase tracking-widest text-toxic-500/70 mb-1 font-bold">Season</span>
+            <select
+              value={seasonId}
+              onChange={(e) => { setSeasonId(e.target.value); setDeck(''); }}
+              className="input-dark w-full rounded-md px-2.5 py-1.5 text-sm"
+            >
+              <option value="">— Unassigned —</option>
+              {seasons.map((s) => (
+                <option key={s.id} value={s.id}>S{s.number} · {s.title}{s.status === 'active' ? ' ★' : ''}</option>
+              ))}
+            </select>
+          </label>
+          <label className="block">
+            <span className="block text-[10px] uppercase tracking-widest text-toxic-500/70 mb-1 font-bold">Deck</span>
+            <select
+              value={deck}
+              onChange={(e) => setDeck(e.target.value)}
+              disabled={decks.length === 0}
+              className="input-dark w-full rounded-md px-2.5 py-1.5 text-sm disabled:opacity-50"
+            >
+              <option value="">{decks.length === 0 ? '— Pick a season with decks —' : '— None —'}</option>
+              {decks.map((d) => (
+                <option key={d.key} value={d.key}>{d.name}</option>
+              ))}
+            </select>
+          </label>
         </div>
         <Toolbar editor={editor} onImage={() => fileRef.current?.click()} onLink={openLinkPrompt} />
         <EditorContent editor={editor} />

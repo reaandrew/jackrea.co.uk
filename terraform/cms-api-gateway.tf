@@ -147,6 +147,66 @@ resource "aws_apigatewayv2_route" "micropub_media" {
   authorization_type = "CUSTOM"
 }
 
+# Public season routes
+resource "aws_apigatewayv2_route" "seasons_list_public" {
+  api_id    = aws_apigatewayv2_api.cms.id
+  route_key = "GET /seasons"
+  target    = "integrations/${aws_apigatewayv2_integration.fn["seasons-public"].id}"
+}
+
+resource "aws_apigatewayv2_route" "seasons_get_public" {
+  api_id    = aws_apigatewayv2_api.cms.id
+  route_key = "GET /seasons/{id}"
+  target    = "integrations/${aws_apigatewayv2_integration.fn["seasons-public"].id}"
+}
+
+resource "aws_apigatewayv2_route" "seasons_active_public" {
+  api_id    = aws_apigatewayv2_api.cms.id
+  route_key = "GET /seasons/scope/{scope}"
+  target    = "integrations/${aws_apigatewayv2_integration.fn["seasons-public"].id}"
+}
+
+# Authenticated season admin routes
+resource "aws_apigatewayv2_route" "seasons_admin_list" {
+  api_id             = aws_apigatewayv2_api.cms.id
+  route_key          = "GET /admin/seasons"
+  target             = "integrations/${aws_apigatewayv2_integration.fn["seasons"].id}"
+  authorizer_id      = aws_apigatewayv2_authorizer.jwt.id
+  authorization_type = "CUSTOM"
+}
+
+resource "aws_apigatewayv2_route" "seasons_admin_get" {
+  api_id             = aws_apigatewayv2_api.cms.id
+  route_key          = "GET /admin/seasons/{id}"
+  target             = "integrations/${aws_apigatewayv2_integration.fn["seasons"].id}"
+  authorizer_id      = aws_apigatewayv2_authorizer.jwt.id
+  authorization_type = "CUSTOM"
+}
+
+resource "aws_apigatewayv2_route" "seasons_admin_create" {
+  api_id             = aws_apigatewayv2_api.cms.id
+  route_key          = "POST /admin/seasons"
+  target             = "integrations/${aws_apigatewayv2_integration.fn["seasons"].id}"
+  authorizer_id      = aws_apigatewayv2_authorizer.jwt.id
+  authorization_type = "CUSTOM"
+}
+
+resource "aws_apigatewayv2_route" "seasons_admin_update" {
+  api_id             = aws_apigatewayv2_api.cms.id
+  route_key          = "PUT /admin/seasons/{id}"
+  target             = "integrations/${aws_apigatewayv2_integration.fn["seasons"].id}"
+  authorizer_id      = aws_apigatewayv2_authorizer.jwt.id
+  authorization_type = "CUSTOM"
+}
+
+resource "aws_apigatewayv2_route" "seasons_admin_delete" {
+  api_id             = aws_apigatewayv2_api.cms.id
+  route_key          = "DELETE /admin/seasons/{id}"
+  target             = "integrations/${aws_apigatewayv2_integration.fn["seasons"].id}"
+  authorizer_id      = aws_apigatewayv2_authorizer.jwt.id
+  authorization_type = "CUSTOM"
+}
+
 output "api_endpoint" {
   value = "https://${local.api_domain}"
 }

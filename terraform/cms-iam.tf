@@ -33,6 +33,8 @@ data "aws_iam_policy_document" "lambda_inline" {
       aws_dynamodb_table.posts.arn,
       "${aws_dynamodb_table.posts.arn}/index/*",
       aws_dynamodb_table.tokens.arn,
+      aws_dynamodb_table.seasons.arn,
+      "${aws_dynamodb_table.seasons.arn}/index/*",
     ]
   }
 

@@ -1,8 +1,11 @@
+import { useEffect, useState } from 'react';
 import { Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { isAuthed, clearToken } from './api';
+import { isAuthed, clearToken, getActiveSeason } from './api';
 import Login from './pages/Login.jsx';
 import Posts from './pages/Posts.jsx';
 import Editor from './pages/Editor.jsx';
+import Seasons from './pages/Seasons.jsx';
+import SeasonEditor from './pages/SeasonEditor.jsx';
 import { Icon } from './components/Icon.jsx';
 
 function RequireAuth({ children }) {
@@ -13,6 +16,12 @@ function Shell({ children }) {
   const navigate = useNavigate();
   const location = useLocation();
   const onLogin = location.pathname === '/login';
+  const [active, setActive] = useState(null);
+
+  useEffect(() => {
+    if (onLogin || !isAuthed()) return;
+    getActiveSeason().then(setActive).catch(() => setActive(null));
+  }, [onLogin, location.pathname]);
 
   if (onLogin) return <>{children}</>;
 
@@ -33,6 +42,20 @@ function Shell({ children }) {
         <nav className="flex-1 px-3 py-4 space-y-1 text-sm">
           <NavItem to="/" label="Posts" icon="list" end />
           <NavItem to="/posts/new" label="New post" icon="plus" />
+          <div className="px-3 pt-4 pb-1 text-[10px] uppercase tracking-widest text-emerald-200/30 font-mono">// seasons</div>
+          <NavItem to="/seasons" label="All seasons" icon="list" end />
+          <NavItem to="/seasons/new" label="New season" icon="plus" />
+          {active && (
+            <div className="mt-3 mx-1 rounded-lg border border-toxic-500/30 bg-toxic-500/8 p-2.5">
+              <div className="flex items-center gap-1.5 text-[9px] uppercase tracking-widest text-toxic-400 text-glow font-bold">
+                <span className="h-1.5 w-1.5 rounded-full bg-toxic-400 shadow-[0_0_8px] shadow-toxic-400" />
+                Live
+              </div>
+              <div className="mt-1 text-xs text-emerald-100/90 font-semibold truncate">
+                Season {active.number}: {active.title}
+              </div>
+            </div>
+          )}
         </nav>
 
         <div className="p-3 border-t border-toxic-500/10 space-y-1">
@@ -107,6 +130,9 @@ export default function App() {
         <Route path="/" element={<RequireAuth><Posts /></RequireAuth>} />
         <Route path="/posts/new" element={<RequireAuth><Editor /></RequireAuth>} />
         <Route path="/posts/:id" element={<RequireAuth><Editor /></RequireAuth>} />
+        <Route path="/seasons" element={<RequireAuth><Seasons /></RequireAuth>} />
+        <Route path="/seasons/new" element={<RequireAuth><SeasonEditor /></RequireAuth>} />
+        <Route path="/seasons/:id" element={<RequireAuth><SeasonEditor /></RequireAuth>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Shell>

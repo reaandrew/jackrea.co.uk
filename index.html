@@ -7,34 +7,178 @@
         window.dataLayer = window.dataLayer || [];
         function gtag(){dataLayer.push(arguments);}
         gtag('js', new Date());
-
         gtag('config', 'G-62JLYLHR22');
     </script>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Jack's Blog</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <meta name="description" content="A seasonal voyage through stories and code." />
 
-    <style>
-        pre {
-            white-space: pre-wrap;
-            word-wrap: break-word;
-            overflow-wrap: break-word;
-        }
-    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Pinyon+Script&family=Cinzel:wght@500;700&display=swap">
+
+    <link rel="stylesheet" href="/css/site.css">
 </head>
-<body class="bg-blue-100 font-sans">
-<header class="bg-blue-900 text-white text-center p-6 shadow-lg">
-    <h1 class="text-4xl font-bold">🌟 Jack's Blog 🌟</h1>
-    <p class="text-lg">Welcome to my awesome blog!</p>
-</header>
+<body>
 
-<main class="max-w-2xl mx-auto mt-6 p-4 bg-white rounded-lg shadow-md border border-blue-500">
-    <p class="text-slate-500">Loading posts…</p>
+<!-- HERO -->
+<section class="hero">
+    <div class="hero__sky"></div>
+    <div class="hero__stars"></div>
+    <div class="hero__moon"></div>
+
+    <!-- Ship silhouette: SVG so it's crisp at any resolution -->
+    <svg class="hero__ship" viewBox="0 0 900 220" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+            <linearGradient id="hull" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#1a2538" />
+                <stop offset="1" stop-color="#04060e" />
+            </linearGradient>
+            <linearGradient id="lights" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#fde7a8" stop-opacity="0.85" />
+                <stop offset="1" stop-color="#c9a44c" stop-opacity="0" />
+            </linearGradient>
+            <radialGradient id="port" cx="0.5" cy="0.5" r="0.5">
+                <stop offset="0" stop-color="#fde7a8" />
+                <stop offset="1" stop-color="#fde7a8" stop-opacity="0" />
+            </radialGradient>
+        </defs>
+
+        <!-- Hull -->
+        <path d="M50,170 C100,160 150,158 220,156 L700,156 C770,158 820,162 850,170 L840,184 C820,192 780,196 730,196 L180,196 C130,196 90,192 65,184 Z" fill="url(#hull)" stroke="#02060f" stroke-width="0.5"/>
+
+        <!-- Upper deck -->
+        <rect x="180" y="130" width="540" height="28" fill="#1a2538" />
+        <rect x="180" y="130" width="540" height="2"  fill="#0a1124" />
+
+        <!-- Promenade strip -->
+        <g fill="url(#lights)" opacity="0.55">
+            <rect x="200" y="140" width="500" height="4" />
+        </g>
+
+        <!-- Bridge -->
+        <rect x="200" y="108" width="80" height="22" fill="#1c2841" />
+        <rect x="200" y="108" width="80" height="2" fill="#0a1124" />
+
+        <!-- Funnels (4) -->
+        <g fill="#1c2841" stroke="#0a1124" stroke-width="0.5">
+            <rect x="305" y="60"  width="40" height="56" rx="2" />
+            <rect x="395" y="58"  width="40" height="58" rx="2" />
+            <rect x="485" y="58"  width="40" height="58" rx="2" />
+            <rect x="575" y="62"  width="40" height="54" rx="2" />
+        </g>
+        <!-- Funnel tops (band) -->
+        <g fill="#0a1124">
+            <rect x="305" y="60" width="40" height="6" />
+            <rect x="395" y="58" width="40" height="6" />
+            <rect x="485" y="58" width="40" height="6" />
+            <rect x="575" y="62" width="40" height="6" />
+        </g>
+
+        <!-- Masts -->
+        <line x1="220" y1="108" x2="220" y2="20" stroke="#0a1124" stroke-width="1.5" />
+        <line x1="690" y1="130" x2="690" y2="40" stroke="#0a1124" stroke-width="1.5" />
+
+        <!-- Rigging -->
+        <line x1="220" y1="20" x2="690" y2="40" stroke="#1c2841" stroke-width="0.5" opacity="0.6" />
+
+        <!-- Portholes / cabin lights -->
+        <g>
+            <circle cx="240"  cy="172" r="6" fill="url(#port)" />
+            <circle cx="280"  cy="172" r="6" fill="url(#port)" />
+            <circle cx="320"  cy="172" r="6" fill="url(#port)" />
+            <circle cx="360"  cy="172" r="6" fill="url(#port)" />
+            <circle cx="420"  cy="172" r="6" fill="url(#port)" />
+            <circle cx="460"  cy="172" r="6" fill="url(#port)" />
+            <circle cx="500"  cy="172" r="6" fill="url(#port)" />
+            <circle cx="540"  cy="172" r="6" fill="url(#port)" />
+            <circle cx="600"  cy="172" r="6" fill="url(#port)" />
+            <circle cx="640"  cy="172" r="6" fill="url(#port)" />
+            <circle cx="680"  cy="172" r="6" fill="url(#port)" />
+        </g>
+
+        <!-- Deck row windows (smaller) -->
+        <g fill="#fde7a8" opacity="0.7">
+            <rect x="210" y="138" width="3" height="5" />
+            <rect x="220" y="138" width="3" height="5" />
+            <rect x="230" y="138" width="3" height="5" />
+            <rect x="240" y="138" width="3" height="5" />
+            <rect x="660" y="138" width="3" height="5" />
+            <rect x="670" y="138" width="3" height="5" />
+            <rect x="680" y="138" width="3" height="5" />
+            <rect x="690" y="138" width="3" height="5" />
+        </g>
+
+        <!-- Smoke -->
+        <g fill="#1a2538" opacity="0.4">
+            <ellipse cx="325" cy="40" rx="32" ry="10" />
+            <ellipse cx="415" cy="34" rx="36" ry="10" />
+            <ellipse cx="505" cy="36" rx="34" ry="10" />
+            <ellipse cx="595" cy="42" rx="30" ry="9" />
+        </g>
+
+        <!-- Ship reflection on water -->
+        <g opacity="0.18" transform="translate(0, 200) scale(1, -0.35)">
+            <rect x="180" y="130" width="540" height="28" fill="#1a2538" />
+            <path d="M50,170 C100,160 150,158 220,156 L700,156 C770,158 820,162 850,170 L840,184 C820,192 780,196 730,196 L180,196 C130,196 90,192 65,184 Z" fill="#1a2538"/>
+        </g>
+    </svg>
+
+    <div class="hero__ocean"></div>
+    <div class="hero__fog"></div>
+
+    <div class="hero__content">
+        <div class="season-banner" id="seasonBanner">
+            <span class="season-banner__eyebrow" id="seasonBannerEyebrow">Season 1</span>
+            <h2 class="season-banner__title" id="seasonBannerTitle">Titanic</h2>
+            <div class="season-banner__meta" id="seasonBannerMeta">
+                <span class="dot"></span>
+                <span>Now Sailing</span>
+                <span class="dot"></span>
+            </div>
+        </div>
+
+        <div class="hero__brand">Jack's Blog</div>
+        <div class="hero__tagline">a seasonal voyage</div>
+    </div>
+
+    <div class="hero__scroll">Below decks</div>
+</section>
+
+<!-- ICEBERG DIVIDER -->
+<div class="iceberg" aria-hidden="true">
+    <svg viewBox="0 0 1440 220" preserveAspectRatio="none">
+        <defs>
+            <linearGradient id="ice" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#9ec5ff" stop-opacity="0.25" />
+                <stop offset="0.45" stop-color="#9ec5ff" stop-opacity="0.6" />
+                <stop offset="0.5" stop-color="#9ec5ff" stop-opacity="0.15" />
+                <stop offset="1" stop-color="#9ec5ff" stop-opacity="0" />
+            </linearGradient>
+        </defs>
+        <!-- Above-water tip -->
+        <polygon points="1100,120 1180,40 1240,90 1300,60 1340,120" fill="url(#ice)" />
+        <!-- Below-water mass (suggested) -->
+        <polygon points="1080,120 1340,120 1420,220 1000,220" fill="url(#ice)" opacity="0.35" />
+        <!-- Waterline -->
+        <line x1="0" y1="120" x2="1440" y2="120" stroke="#9ec5ff" stroke-opacity="0.18" stroke-width="1" />
+    </svg>
+</div>
+
+<!-- POSTS -->
+<main id="content" class="deck-sections">
+    <div class="state">unfolding the journal…</div>
 </main>
 
-<footer class="text-center p-4 mt-6 bg-blue-900 text-white">
-    <p>&copy; 2025 Jack's Blog.</p>
+<!-- FOOTER -->
+<footer class="site-footer">
+    <div class="site-footer__content">
+        <div class="site-footer__brand">Jack's Blog</div>
+        <div class="site-footer__quote" id="footerQuote">— a seasonal voyage —</div>
+        <div class="site-footer__copy">© 2025 · Vol. <span id="footerSeason">I</span></div>
+    </div>
 </footer>
 
 <script src="/scripts/blog.js"></script>

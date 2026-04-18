@@ -122,12 +122,14 @@ func handleGet(ctx context.Context, req events.APIGatewayV2HTTPRequest) (events.
 	out := make([]map[string]interface{}, 0, len(all))
 	for _, p := range all {
 		out = append(out, map[string]interface{}{
-			"id":      p.ID,
-			"slug":    p.Slug,
-			"title":   p.Title,
-			"status":  p.Status,
-			"updated": p.Updated.Format(time.RFC3339),
-			"url":     fmt.Sprintf("%s/posts/%s", siteURL, p.ID),
+			"id":        p.ID,
+			"slug":      p.Slug,
+			"title":     p.Title,
+			"status":    p.Status,
+			"updated":   p.Updated.Format(time.RFC3339),
+			"season_id": p.SeasonID,
+			"deck":      p.Deck,
+			"url":       fmt.Sprintf("%s/posts/%s", siteURL, p.ID),
 		})
 	}
 	return httputil.JSON(200, map[string]interface{}{"items": out}), nil
@@ -254,6 +256,10 @@ func setProp(p *store.Post, key string, val interface{}) {
 		p.Categories = toStringSlice(val)
 	case "mp-slug":
 		p.Slug = slugify(first)
+	case "mp-season", "season":
+		p.SeasonID = first
+	case "mp-deck", "deck":
+		p.Deck = first
 	case "published":
 		if t, err := time.Parse(time.RFC3339, first); err == nil {
 			p.Created = t
@@ -296,19 +302,23 @@ func create(ctx context.Context, props map[string]interface{}, _ string) (events
 }
 
 func postToMicropub(p *store.Post) map[string]interface{} {
-	return map[string]interface{}{
-		"type": []string{"h-entry"},
-		"properties": map[string][]interface{}{
-			"name":        {p.Title},
-			"content":     {p.Content},
-			"summary":     {p.Summary},
-			"published":   {p.Created.Format(time.RFC3339)},
-			"updated":     {p.Updated.Format(time.RFC3339)},
-			"post-status": {p.Status},
-			"mp-slug":     {p.Slug},
-			"category":    toInterfaces(p.Categories),
-		},
+	props := map[string][]interface{}{
+		"name":        {p.Title},
+		"content":     {p.Content},
+		"summary":     {p.Summary},
+		"published":   {p.Created.Format(time.RFC3339)},
+		"updated":     {p.Updated.Format(time.RFC3339)},
+		"post-status": {p.Status},
+		"mp-slug":     {p.Slug},
+		"category":    toInterfaces(p.Categories),
 	}
+	if p.SeasonID != "" {
+		props["mp-season"] = []interface{}{p.SeasonID}
+	}
+	if p.Deck != "" {
+		props["mp-deck"] = []interface{}{p.Deck}
+	}
+	return map[string]interface{}{"type": []string{"h-entry"}, "properties": props}
 }
 
 func toInterfaces(s []string) []interface{} {

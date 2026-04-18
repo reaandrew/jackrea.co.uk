@@ -26,6 +26,8 @@ type Post struct {
 	Summary       string    `dynamodbav:"summary,omitempty" json:"summary,omitempty"`
 	Status        string    `dynamodbav:"status" json:"status"`
 	Categories    []string  `dynamodbav:"categories,omitempty" json:"categories,omitempty"`
+	SeasonID      string    `dynamodbav:"season_id,omitempty" json:"season_id,omitempty"`
+	Deck          string    `dynamodbav:"deck,omitempty" json:"deck,omitempty"`
 	Created       time.Time `dynamodbav:"created" json:"published"`
 	Updated       time.Time `dynamodbav:"updated" json:"updated"`
 	ContentKey    string    `dynamodbav:"content_key" json:"-"`
@@ -152,6 +154,23 @@ func (s *Store) ListPublished(ctx context.Context, limit int32) ([]Post, error) 
 		return nil, err
 	}
 	return posts, nil
+}
+
+func (s *Store) ListPublishedBySeason(ctx context.Context, seasonID string, limit int32) ([]Post, error) {
+	all, err := s.ListPublished(ctx, 200)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]Post, 0, len(all))
+	for _, p := range all {
+		if p.SeasonID == seasonID {
+			out = append(out, p)
+		}
+	}
+	if limit > 0 && int32(len(out)) > limit {
+		out = out[:limit]
+	}
+	return out, nil
 }
 
 func (s *Store) ListAll(ctx context.Context, limit int32) ([]Post, error) {

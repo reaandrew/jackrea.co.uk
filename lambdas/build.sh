@@ -3,7 +3,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")"
 
-LAMBDAS=(authorizer auth-login micropub micropub-media posts-public)
+LAMBDAS=(authorizer auth-login micropub micropub-media posts-public seasons seasons-public)
 
 echo "==> go mod tidy"
 go mod tidy
