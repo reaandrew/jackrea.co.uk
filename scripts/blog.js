@@ -161,7 +161,12 @@ function groupByDeck(posts, season) {
     if (g) g.posts.push(p); else unassigned.push(p);
   }
   if (unassigned.length) groups.push({ key: '_other', name: 'Steerage', posts: unassigned });
-  return groups.filter((g) => g.posts.length > 0);
+  const visible = groups.filter((g) => g.posts.length > 0);
+  // Posts within each group already arrive sorted newest-first. Now sort
+  // the decks themselves so the deck containing the most recent post is
+  // first on the page — newest content always appears at the top.
+  visible.sort((a, b) => (b.posts[0]?.published || '').localeCompare(a.posts[0]?.published || ''));
+  return visible;
 }
 
 function renderDeck(group, season) {
