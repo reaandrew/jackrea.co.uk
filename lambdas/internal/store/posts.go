@@ -156,6 +156,10 @@ func (s *Store) ListPublished(ctx context.Context, limit int32) ([]Post, error) 
 	return posts, nil
 }
 
+// ListPublishedBySeason returns posts assigned to seasonID. Posts with an
+// empty season_id are also included so that newly-created posts which haven't
+// been explicitly assigned still surface on the current season's home — no
+// post is ever silently invisible.
 func (s *Store) ListPublishedBySeason(ctx context.Context, seasonID string, limit int32) ([]Post, error) {
 	all, err := s.ListPublished(ctx, 200)
 	if err != nil {
@@ -163,7 +167,7 @@ func (s *Store) ListPublishedBySeason(ctx context.Context, seasonID string, limi
 	}
 	out := make([]Post, 0, len(all))
 	for _, p := range all {
-		if p.SeasonID == seasonID {
+		if p.SeasonID == seasonID || p.SeasonID == "" {
 			out = append(out, p)
 		}
 	}

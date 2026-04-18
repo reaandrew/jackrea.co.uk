@@ -52,7 +52,6 @@ function applyTheme(season) {
   if (season.script_font)  root.setProperty('--font-script',  `'${season.script_font}', cursive`);
 }
 
-// shade(#hex, amount in [-1, 1]). amount > 0 lightens, < 0 darkens.
 function shade(hex, amount) {
   const m = /^#?([a-f0-9]{6})$/i.exec(hex);
   if (!m) return hex;
@@ -67,13 +66,40 @@ function shade(hex, amount) {
   return '#' + ((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1);
 }
 
+// Split a heading into per-character spans for staggered animated reveal.
+function splitChars(el, baseDelayMs = 600, perCharMs = 60) {
+  if (!el) return;
+  const text = el.textContent;
+  el.textContent = '';
+  let i = 0;
+  for (const ch of text) {
+    if (ch === ' ') {
+      const sp = document.createElement('span');
+      sp.className = 'ch space';
+      sp.innerHTML = '&nbsp;';
+      sp.style.animationDelay = (baseDelayMs + i * perCharMs) + 'ms';
+      el.appendChild(sp);
+    } else {
+      const sp = document.createElement('span');
+      sp.className = 'ch';
+      sp.textContent = ch;
+      sp.style.animationDelay = (baseDelayMs + i * perCharMs) + 'ms';
+      el.appendChild(sp);
+    }
+    i++;
+  }
+}
+
 function renderSeasonBanner(season) {
   if (!season) return;
   const eb = document.getElementById('seasonBannerEyebrow');
   const ti = document.getElementById('seasonBannerTitle');
   const md = document.getElementById('seasonBannerMeta');
   if (eb) eb.textContent = `Season ${season.number || 1}`;
-  if (ti) ti.textContent = season.title || '';
+  if (ti) {
+    ti.textContent = season.title || '';
+    splitChars(ti);
+  }
   if (md) {
     const status = (season.status || 'active').toLowerCase();
     const label = status === 'active' ? 'Now Sailing'
@@ -90,6 +116,14 @@ function renderSeasonBanner(season) {
   document.title = `Jack's Blog · Season ${season.number || 1}: ${season.title}`;
 }
 
+const FILIGREE_SVG = `<svg class="filigree" viewBox="0 0 120 16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <line x1="0"  y1="8" x2="44" y2="8" stroke="currentColor" stroke-width="0.6" />
+  <line x1="76" y1="8" x2="120" y2="8" stroke="currentColor" stroke-width="0.6" />
+  <circle cx="60" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="0.8" />
+  <circle cx="50" cy="8" r="1" fill="currentColor" />
+  <circle cx="70" cy="8" r="1" fill="currentColor" />
+</svg>`;
+
 function renderArticle(post, season) {
   const article = document.createElement('article');
   article.className = 'post';
@@ -105,11 +139,14 @@ function renderArticle(post, season) {
   let deckBadge = '';
   if (post.deck && season?.decks) {
     const d = season.decks.find((x) => x.key === post.deck);
-    if (d) deckBadge = ` <span class="post__badge post__deck">${escapeHtml(d.name)}</span>`;
+    if (d) deckBadge = `<span class="post__badge post__deck">${escapeHtml(d.name)}</span>`;
   }
 
+  const sealLabel = season ? `S${season.number || 1}` : '·';
+
   article.innerHTML = `
-    ${seasonBadge}${deckBadge}
+    <span class="post__seal" title="Season ${season?.number || ''}">${escapeHtml(sealLabel)}</span>
+    <div class="post__badges">${seasonBadge}${deckBadge}</div>
     <h2 class="post__title">${escapeHtml(post.title || '(untitled)')}</h2>
     <p class="post__meta">
       Published ${published ? dateFmt.format(published) : '—'}
@@ -143,18 +180,80 @@ function renderDeck(group, season) {
   inner.className = 'section-inner';
 
   if (group.name) {
-    inner.innerHTML = `
-      <div style="text-align:center; margin-bottom: 3rem;">
-        <div class="deck-eyebrow">${escapeHtml(group.key === '_other' ? 'Other' : `Deck`)}</div>
-        <h2 class="deck-heading">${escapeHtml(group.name)}</h2>
-        <p class="deck-subtitle">${group.posts.length} ${group.posts.length === 1 ? 'entry' : 'entries'}</p>
-      </div>`;
+    const header = document.createElement('header');
+    header.className = 'deck-header';
+    header.innerHTML = `
+      <div class="deck-eyebrow">${escapeHtml(group.key === '_other' ? 'Other' : 'Deck')}</div>
+      <h2 class="deck-heading">${escapeHtml(group.name)}</h2>
+      <p class="deck-subtitle">${group.posts.length} ${group.posts.length === 1 ? 'entry' : 'entries'}</p>
+      ${FILIGREE_SVG}
+    `;
+    inner.appendChild(header);
   }
   for (const post of group.posts) {
     inner.appendChild(renderArticle(post, season));
   }
   section.appendChild(inner);
   return section;
+}
+
+// Mouse-driven parallax on the hero — subtle depth tilt.
+function bindMouseParallax() {
+  const hero = document.getElementById('hero');
+  if (!hero) return;
+  const layers = hero.querySelectorAll('[data-parallax]');
+  if (!layers.length) return;
+
+  const isCoarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  if (isCoarse) return;
+
+  let raf = 0;
+  let tx = 0, ty = 0;
+  hero.addEventListener('mousemove', (e) => {
+    const r = hero.getBoundingClientRect();
+    tx = ((e.clientX - r.left) / r.width  - 0.5) * 2; // -1..1
+    ty = ((e.clientY - r.top)  / r.height - 0.5) * 2;
+    if (!raf) raf = requestAnimationFrame(apply);
+  });
+  hero.addEventListener('mouseleave', () => {
+    tx = 0; ty = 0;
+    if (!raf) raf = requestAnimationFrame(apply);
+  });
+
+  function apply() {
+    raf = 0;
+    layers.forEach((el) => {
+      const depth = parseFloat(el.dataset.parallax) || 0;
+      const dx = -tx * depth * 16;
+      const dy = -ty * depth * 12;
+      el.style.transform = (el.classList.contains('hero__ship-wrap'))
+        ? `translateX(calc(-50% + ${dx}px)) translateY(${dy}px)`
+        : `translate3d(${dx}px, ${dy}px, 0)`;
+    });
+  }
+}
+
+// IntersectionObserver to add .is-seen for reveal animations.
+function bindRevealObserver() {
+  if (!('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (e.isIntersecting) {
+        e.target.classList.add('is-seen');
+        io.unobserve(e.target);
+      }
+    }
+  }, { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
+
+  const watch = () => {
+    document.querySelectorAll('.post:not(.is-seen), .deck-header:not(.is-seen)').forEach((n) => io.observe(n));
+    const ice = document.getElementById('iceberg');
+    if (ice && !ice.classList.contains('is-seen')) io.observe(ice);
+  };
+  watch();
+  // Re-scan once content is rendered async.
+  setTimeout(watch, 200);
+  setTimeout(watch, 1200);
 }
 
 async function load() {
@@ -180,10 +279,15 @@ async function load() {
 
     main.innerHTML = '';
     groups.forEach((g) => main.appendChild(renderDeck(g, season)));
+    bindRevealObserver();
   } catch (err) {
     console.error(err);
     main.innerHTML = '<div class="state">the wireless is silent…</div>';
   }
 }
 
-document.addEventListener('DOMContentLoaded', load);
+document.addEventListener('DOMContentLoaded', () => {
+  bindMouseParallax();
+  bindRevealObserver();
+  load();
+});
