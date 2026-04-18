@@ -22,39 +22,43 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-12 bg-gradient-to-br from-ink-50 via-brand-50 to-ink-100">
+    <div className="min-h-screen flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-sm">
-        <div className="text-center mb-6">
-          <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-brand-500 text-white text-lg font-bold shadow-sm">
+        <div className="text-center mb-8">
+          <div className="relative inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500 via-fuchsia-500 to-cyan-400 text-white text-lg font-bold shadow-2xl shadow-violet-500/40">
             JB
-          </span>
-          <h1 className="mt-3 text-2xl font-semibold text-ink-900">Jack's Blog</h1>
-          <p className="text-sm text-ink-500">Sign in to manage posts</p>
+            <span className="absolute -inset-2 rounded-2xl bg-gradient-to-br from-violet-500/30 to-cyan-400/20 blur-xl -z-10" />
+          </div>
+          <h1 className="mt-4 text-2xl font-semibold text-white tracking-tight">Jack's Blog</h1>
+          <p className="text-sm text-slate-400 mt-1">Sign in to your console</p>
         </div>
-        <form onSubmit={submit} className="bg-white rounded-2xl shadow-sm ring-1 ring-ink-200 p-6 space-y-4">
+        <form onSubmit={submit} className="glass-strong rounded-2xl p-6 space-y-4 glow-violet">
           <div>
-            <label className="block text-sm font-medium text-ink-700 mb-1.5">Password</label>
+            <label className="block text-xs uppercase tracking-wider text-slate-400 mb-1.5">Password</label>
             <input
               type="password"
               autoFocus
               value={pw}
               onChange={(e) => setPw(e.target.value)}
-              className="w-full bg-ink-50 border border-ink-200 rounded-lg px-3 py-2.5 text-ink-900 placeholder-ink-400 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500"
+              className="input-dark w-full rounded-lg px-3 py-2.5"
             />
           </div>
           {err && (
-            <div className="text-sm text-red-700 bg-red-50 border border-red-200 rounded px-3 py-2">
+            <div className="text-sm text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-lg px-3 py-2">
               {err}
             </div>
           )}
           <button
             type="submit"
             disabled={busy || !pw}
-            className="w-full bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white rounded-lg py-2.5 font-medium transition disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full bg-gradient-to-r from-violet-500 to-cyan-400 hover:from-violet-400 hover:to-cyan-300 text-white rounded-lg py-2.5 font-medium transition disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-violet-500/30"
           >
-            {busy ? 'Signing in…' : 'Sign in'}
+            {busy ? 'Signing in…' : 'Enter'}
           </button>
         </form>
+        <p className="text-center text-xs text-slate-500 mt-6">
+          jackrea.co.uk · admin console
+        </p>
       </div>
     </div>
   );

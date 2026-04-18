@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { listPosts, deletePost } from '../api';
+import { Icon } from '../components/Icon.jsx';
 
 const dateFmt = new Intl.DateTimeFormat('en-GB', {
   day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
@@ -9,6 +10,7 @@ const dateFmt = new Intl.DateTimeFormat('en-GB', {
 export default function Posts() {
   const [items, setItems] = useState([]);
   const [busy, setBusy] = useState(true);
+  const navigate = useNavigate();
 
   async function refresh() {
     setBusy(true);
@@ -35,55 +37,35 @@ export default function Posts() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-end justify-between">
+      <div className="flex items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-ink-900">Posts</h1>
-          <p className="text-sm text-ink-500 mt-0.5">{items.length} {items.length === 1 ? 'post' : 'posts'}</p>
+          <h1 className="text-3xl font-semibold text-white tracking-tight">Posts</h1>
+          <p className="text-sm text-slate-400 mt-1">
+            {items.length} {items.length === 1 ? 'post' : 'posts'}
+          </p>
         </div>
         <Link
           to="/posts/new"
-          className="inline-flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white rounded-lg px-3.5 py-2 text-sm font-medium shadow-sm transition"
+          className="inline-flex items-center gap-2 bg-gradient-to-r from-violet-500 to-cyan-400 hover:from-violet-400 hover:to-cyan-300 text-white rounded-lg px-4 py-2.5 text-sm font-medium shadow-lg shadow-violet-500/30 transition"
         >
-          <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 5v14M5 12h14" strokeLinecap="round" /></svg>
+          <Icon name="plus" />
           New post
         </Link>
       </div>
 
       {busy ? (
-        <div className="bg-white rounded-xl ring-1 ring-ink-200 p-12 text-center text-ink-400">Loading…</div>
+        <div className="glass rounded-2xl p-12 text-center text-slate-400">Loading…</div>
       ) : items.length === 0 ? (
         <EmptyState />
       ) : (
-        <div className="bg-white rounded-xl ring-1 ring-ink-200 divide-y divide-ink-100 overflow-hidden">
+        <div className="grid gap-3">
           {items.map((p) => (
-            <Link
+            <PostCard
               key={p.id}
-              to={`/posts/${p.id}`}
-              className="group flex items-start gap-4 p-4 sm:p-5 hover:bg-ink-50 transition"
-            >
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 mb-1">
-                  <StatusPill status={p.status} />
-                  {p.updated && (
-                    <span className="text-xs text-ink-400">
-                      Updated {dateFmt.format(new Date(p.updated))}
-                    </span>
-                  )}
-                </div>
-                <h3 className="font-semibold text-ink-900 group-hover:text-brand-700 transition truncate">
-                  {p.title || '(untitled)'}
-                </h3>
-                {p.slug && (
-                  <p className="text-xs text-ink-500 mt-0.5 truncate">/{p.slug}</p>
-                )}
-              </div>
-              <button
-                onClick={(e) => onDelete(p.id, e)}
-                className="opacity-0 group-hover:opacity-100 transition text-xs text-red-600 hover:text-red-800 px-2 py-1 rounded hover:bg-red-50"
-              >
-                Delete
-              </button>
-            </Link>
+              post={p}
+              onEdit={() => navigate(`/posts/${p.id}`)}
+              onDelete={(e) => onDelete(p.id, e)}
+            />
           ))}
         </div>
       )}
@@ -91,13 +73,64 @@ export default function Posts() {
   );
 }
 
+function PostCard({ post, onEdit, onDelete }) {
+  return (
+    <div className="glass rounded-2xl p-4 sm:p-5 flex items-center gap-4 hover:border-violet-400/40 transition group">
+      <button
+        onClick={onEdit}
+        className="flex-1 min-w-0 text-left"
+      >
+        <div className="flex items-center gap-2 mb-1.5">
+          <StatusPill status={post.status} />
+          {post.updated && (
+            <span className="text-xs text-slate-500">
+              {dateFmt.format(new Date(post.updated))}
+            </span>
+          )}
+        </div>
+        <h3 className="font-semibold text-white text-base sm:text-lg group-hover:text-cyan-300 transition truncate">
+          {post.title || '(untitled)'}
+        </h3>
+        {post.slug && (
+          <p className="text-xs text-slate-500 mt-0.5 font-mono truncate">/{post.slug}</p>
+        )}
+      </button>
+      <div className="flex items-center gap-1.5 shrink-0">
+        <IconButton onClick={onEdit} label="Edit" tone="neutral">
+          <Icon name="edit" className="h-5 w-5" />
+        </IconButton>
+        <IconButton onClick={onDelete} label="Delete" tone="danger">
+          <Icon name="trash" className="h-5 w-5" />
+        </IconButton>
+      </div>
+    </div>
+  );
+}
+
+function IconButton({ children, onClick, label, tone = 'neutral' }) {
+  const tones = {
+    neutral: 'text-slate-300 hover:text-white hover:bg-white/10 border-white/10',
+    danger:  'text-rose-300 hover:text-rose-200 hover:bg-rose-500/15 border-rose-500/20',
+  };
+  return (
+    <button
+      onClick={onClick}
+      aria-label={label}
+      title={label}
+      className={`inline-flex h-11 w-11 items-center justify-center rounded-xl border transition ${tones[tone]}`}
+    >
+      {children}
+    </button>
+  );
+}
+
 function StatusPill({ status }) {
   const styles = status === 'published'
-    ? 'bg-emerald-50 text-emerald-700 ring-emerald-200'
-    : 'bg-amber-50 text-amber-700 ring-amber-200';
+    ? 'bg-emerald-500/15 text-emerald-300 ring-emerald-500/30'
+    : 'bg-amber-500/15 text-amber-300 ring-amber-500/30';
   return (
-    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ring-1 ${styles}`}>
-      <span className={`h-1.5 w-1.5 rounded-full ${status === 'published' ? 'bg-emerald-500' : 'bg-amber-500'}`} />
+    <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium uppercase tracking-wider ring-1 ${styles}`}>
+      <span className={`h-1.5 w-1.5 rounded-full ${status === 'published' ? 'bg-emerald-400 shadow-[0_0_6px] shadow-emerald-400' : 'bg-amber-400 shadow-[0_0_6px] shadow-amber-400'}`} />
       {status}
     </span>
   );
@@ -105,16 +138,17 @@ function StatusPill({ status }) {
 
 function EmptyState() {
   return (
-    <div className="bg-white rounded-xl ring-1 ring-ink-200 p-12 text-center">
-      <div className="mx-auto h-12 w-12 rounded-full bg-brand-100 flex items-center justify-center mb-3">
-        <svg className="h-6 w-6 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M4 6h16M4 12h16M4 18h10" strokeLinecap="round" /></svg>
+    <div className="glass rounded-2xl p-14 text-center">
+      <div className="mx-auto h-14 w-14 rounded-2xl bg-gradient-to-br from-violet-500/30 to-cyan-400/20 flex items-center justify-center mb-4 ring-1 ring-violet-400/30">
+        <Icon name="list" className="h-6 w-6 text-violet-300" />
       </div>
-      <h3 className="font-semibold text-ink-900">No posts yet</h3>
-      <p className="text-sm text-ink-500 mt-1">Create your first post to get started.</p>
+      <h3 className="font-semibold text-white text-lg">No posts yet</h3>
+      <p className="text-sm text-slate-400 mt-1">Create your first post to get started.</p>
       <Link
         to="/posts/new"
-        className="inline-block mt-4 bg-brand-600 hover:bg-brand-700 text-white rounded-lg px-4 py-2 text-sm font-medium"
+        className="inline-flex items-center gap-1.5 mt-4 bg-gradient-to-r from-violet-500 to-cyan-400 hover:from-violet-400 hover:to-cyan-300 text-white rounded-lg px-4 py-2 text-sm font-medium shadow-lg shadow-violet-500/30"
       >
+        <Icon name="plus" />
         New post
       </Link>
     </div>
