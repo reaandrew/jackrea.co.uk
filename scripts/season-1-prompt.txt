@@ -1,0 +1,29 @@
+Design a fully immersive, cinematic blog website inspired by the RMS Titanic. The site should feel luxurious, historical, emotional, and slightly haunting—capturing both the grandeur and tragedy of the ship.
+
+This is not just a blog. It should feel like a premium seasonal experience, similar to how Fortnite presents chapters and seasons. I want the brand/system to clearly support multiple themed "seasons" over time, with Titanic being the first one.
+
+CORE BRANDING REQUIREMENT:
+Include a strong, stylish featured label somewhere prominent on the site that says: Season 1: Titanic.
+
+OVERALL AESTHETIC:
+Blend Edwardian elegance with subtle oceanic melancholy. The design should evoke first-class opulence (polished wood, brass, chandeliers) combined with deep-sea mystery (dark blues, fog, cold light). The tone should feel like stepping onto the Titanic itself.
+
+COLOR PALETTE:
+- Deep navy blue (#0b1f3a) as the primary background
+- Rich gold/brass accents (#c9a44c)
+- Ivory/cream (#f5f1e6) for text and highlights
+- Muted steel grey (#6b7a8f)
+- Occasional icy blue glow (#9ec5ff)
+
+TYPOGRAPHY:
+- Headings: Playfair Display / Cinzel (Edwardian print feel)
+- Body: Libre Baskerville (classic readable serif)
+- Accents: Pinyon Script (handwritten passenger letters)
+
+LAYOUT:
+- Homepage hero: Titanic at night, stars, ocean reflections
+- Prominent "Season 1: Titanic" banner
+- Blog posts as journal entries / ship records, drop caps, decorative borders
+- Decks: First Class, Second Class, Third Class as content categories
+- Iceberg moment as a divider
+- Footer fading into darkness like the ship's stern

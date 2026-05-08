@@ -1,0 +1,236 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+/* Highlight.js theme — atom-one-dark for code blocks */
+@import "highlight.js/styles/atom-one-dark.css";
+
+/* Cyberpunk palette: pitch-black base + neon-green accents */
+@theme {
+  --color-pitch-50:  #1a1a1a;
+  --color-pitch-100: #141414;
+  --color-pitch-200: #0f0f0f;
+  --color-pitch-300: #0b0b0b;
+  --color-pitch-400: #080808;
+  --color-pitch-500: #050505;
+  --color-pitch-600: #030303;
+  --color-pitch-700: #020202;
+  --color-pitch-800: #010101;
+  --color-pitch-900: #000000;
+
+  --color-toxic-50:  #d8ffd0;
+  --color-toxic-100: #a8ffa0;
+  --color-toxic-200: #6dff60;
+  --color-toxic-300: #3aff2e;
+  --color-toxic-400: #1aff15;
+  --color-toxic-500: #00ff41;
+  --color-toxic-600: #00d63d;
+  --color-toxic-700: #00a630;
+  --color-toxic-800: #007a25;
+  --color-toxic-900: #052e0f;
+
+  --color-jungle-900: #021509;
+  --color-jungle-800: #042a13;
+  --color-jungle-700: #06401d;
+}
+
+html, body, #root {
+  min-height: 100%;
+}
+
+body {
+  background:
+    radial-gradient(1200px 800px at 8% -10%,  rgba(0, 255, 65, 0.18),  transparent 55%),
+    radial-gradient(1000px 700px at 110% 0%,  rgba(0, 200, 50, 0.10),  transparent 55%),
+    radial-gradient(900px  900px at 50% 110%, rgba(0, 255, 65, 0.08),  transparent 60%),
+    radial-gradient(600px  500px at 90% 90%,  rgba(0, 120, 30, 0.18),  transparent 60%),
+    linear-gradient(180deg, #020402 0%, #000000 60%, #010301 100%);
+  background-attachment: fixed;
+  color: rgb(220 252 231);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "ss01", "cv11";
+}
+
+/* Subtle scanlines + grid for cyberpunk depth */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(0, 255, 65, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 255, 65, 0.04) 1px, transparent 1px);
+  background-size: 56px 56px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 2px,
+    rgba(0, 255, 65, 0.025) 3px,
+    transparent 4px
+  );
+  pointer-events: none;
+  z-index: 0;
+  mix-blend-mode: screen;
+}
+
+#root { position: relative; z-index: 1; }
+
+/* Glass card primitive — black with green border + faint inner glow */
+.glass {
+  background: rgba(5, 10, 5, 0.7);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid rgba(0, 255, 65, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(0, 255, 65, 0.06),
+    0 30px 60px -30px rgba(0, 0, 0, 0.9),
+    0 0 0 1px rgba(0, 0, 0, 0.4);
+}
+
+.glass-strong {
+  background: rgba(2, 6, 2, 0.85);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid rgba(0, 255, 65, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(0, 255, 65, 0.06),
+    0 0 0 1px rgba(0, 0, 0, 0.4),
+    0 30px 60px -30px rgba(0, 0, 0, 0.9);
+}
+
+/* Accent glow utilities */
+.glow-toxic { box-shadow: 0 0 30px -4px rgba(0, 255, 65, 0.45), 0 0 80px -20px rgba(0, 255, 65, 0.25); }
+.text-glow  { text-shadow: 0 0 8px rgba(0, 255, 65, 0.6); }
+
+/* TipTap editor surface */
+.tiptap {
+  outline: none;
+  min-height: 28rem;
+  color: rgb(220 252 231);
+}
+
+/* Defensive: neutralise inline white OR black text from pasted content
+   so it remains readable on a dark surface. */
+.tiptap [style*="color: white"],
+.tiptap [style*="color:#fff"],
+.tiptap [style*="color: #fff"],
+.tiptap [style*="color:rgb(255,255,255)"],
+.tiptap [style*="color: black"],
+.tiptap [style*="color:#000"],
+.tiptap [style*="color: #000"],
+.tiptap [style*="color:rgb(0,0,0)"] {
+  color: rgb(220 252 231) !important;
+}
+
+/* Placeholder for empty editor */
+.tiptap p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  color: rgba(0, 255, 65, 0.35);
+  pointer-events: none;
+  height: 0;
+  float: left;
+}
+
+/* Prose overrides for dark surface */
+.tiptap.prose-invert :where(h1,h2,h3,h4):not(:where([class~="not-prose"] *)) {
+  color: rgb(240 253 244);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.tiptap.prose-invert :where(p,li):not(:where([class~="not-prose"] *)) {
+  color: rgb(220 252 231);
+}
+
+.tiptap.prose-invert :where(blockquote):not(:where([class~="not-prose"] *)) {
+  border-left-color: var(--color-toxic-500);
+  color: rgb(187 247 208);
+  background: rgba(0, 255, 65, 0.05);
+  padding: 0.75rem 1rem;
+  border-radius: 0.25rem;
+}
+
+.tiptap.prose-invert :where(a):not(:where([class~="not-prose"] *)) {
+  color: var(--color-toxic-400);
+  text-decoration-color: rgba(0, 255, 65, 0.5);
+}
+
+.tiptap img {
+  border-radius: 0.5rem;
+  border: 1px solid rgba(0, 255, 65, 0.25);
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.8);
+}
+
+/* Code blocks */
+.tiptap pre {
+  background: rgba(0, 0, 0, 0.85);
+  border: 1px solid rgba(0, 255, 65, 0.18);
+  color: #abb2bf;
+  padding: 1rem 1.25rem;
+  border-radius: 0.5rem;
+  overflow-x: auto;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  margin: 1rem 0;
+}
+
+.tiptap pre code {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  font-size: inherit;
+}
+
+.tiptap code {
+  background: rgba(0, 255, 65, 0.1);
+  color: rgb(187 247 208);
+  padding: 0.125rem 0.4rem;
+  border-radius: 0.25rem;
+  font-size: 0.875em;
+  border: 1px solid rgba(0, 255, 65, 0.25);
+}
+
+/* Form inputs on dark surfaces */
+.input-dark {
+  background: rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(0, 255, 65, 0.2);
+  color: rgb(240 253 244);
+}
+.input-dark::placeholder { color: rgba(0, 255, 65, 0.3); }
+.input-dark:focus {
+  outline: none;
+  border-color: var(--color-toxic-500);
+  box-shadow: 0 0 0 3px rgba(0, 255, 65, 0.18);
+}
+
+/* Modal animations */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes scale-in {
+  from { opacity: 0; transform: translateY(-4px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0)    scale(1); }
+}
+
+.animate-fade-in  { animation: fade-in 120ms ease-out; }
+.animate-scale-in { animation: scale-in 160ms cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+
+/* Scrollbars (webkit) */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 255, 65, 0.18);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(0, 255, 65, 0.32); background-clip: padding-box; }

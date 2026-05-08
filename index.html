@@ -7,117 +7,296 @@
         window.dataLayer = window.dataLayer || [];
         function gtag(){dataLayer.push(arguments);}
         gtag('js', new Date());
-
         gtag('config', 'G-62JLYLHR22');
     </script>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Jack's Blog</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <meta name="description" content="A seasonal voyage through stories and code." />
 
-    <style>
-        pre {
-            white-space: pre-wrap; /* Allows wrapping */
-            word-wrap: break-word; /* Ensures words break if necessary */
-            overflow-wrap: break-word; /* More compatibility for wrapping */
-        }
-    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Pinyon+Script&family=Cinzel:wght@500;700&display=swap">
+
+    <link rel="stylesheet" href="/css/site.css">
+
+    <!-- Reusable shapes used throughout the page -->
+    <svg width="0" height="0" style="position:absolute;" aria-hidden="true">
+        <defs>
+            <symbol id="fish" viewBox="0 0 60 26">
+                <path d="M3,13 Q14,1 38,13 Q14,25 3,13 Z M40,7 L52,13 L40,19 Z" fill="currentColor"/>
+                <circle cx="14" cy="11" r="0.9" fill="rgba(255,255,255,0.5)"/>
+            </symbol>
+            <symbol id="gull" viewBox="0 0 32 14">
+                <path d="M2,12 Q8,2 16,8 Q24,2 30,12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </symbol>
+        </defs>
+    </svg>
 </head>
-<body class="bg-blue-100 font-sans">
-<header class="bg-blue-900 text-white text-center p-6 shadow-lg">
-    <h1 class="text-4xl font-bold">🌟 Jack's Blog 🌟</h1>
-    <p class="text-lg">Welcome to my awesome blog!</p>
-</header>
+<body>
 
-<main class="max-w-2xl mx-auto mt-6 p-4 bg-white rounded-lg shadow-md border border-blue-500">
+<!-- ============================================================
+     HERO — night sky, BIG Titanic above the moonlit ocean
+     ============================================================ -->
+<section class="hero" id="hero">
+    <div class="hero__sky" data-parallax-y="0.05"></div>
+    <div class="hero__stars" id="heroStars" data-parallax-y="0.1"></div>
+    <div class="hero__moon" data-parallax-y="0.15"></div>
+    <div class="hero__moonbeam" data-parallax-y="0.15"></div>
 
+    <svg class="hero__gull" data-parallax-y="0.2" aria-hidden="true">
+        <use href="#gull"/>
+    </svg>
 
-    <article class="mb-6 border-b pb-4 border-blue-400">
-        <h2 class="text-2xl font-bold text-blue-700">
-            I learnt how to make 10 circles using loops.
-        </h2>
-        <p>
-            Here I am trying to make different patterns.
-        </p>
-        <img src="images/jacks_lesson_3.png" width="100%"/>
-        <p>
-            <code>
-                <pre>
-    from libs import easy_shapes
+    <!-- Smoke (behind the ship in z, above water in z) -->
+    <div class="hero__smoke" data-parallax-y="0.4" aria-hidden="true">
+        <div class="hero__smoke-puff" style="left:33%; animation-delay: 0s;"></div>
+        <div class="hero__smoke-puff" style="left:43%; animation-delay: 1.6s;"></div>
+        <div class="hero__smoke-puff" style="left:53%; animation-delay: 0.8s;"></div>
+        <div class="hero__smoke-puff" style="left:63%; animation-delay: 2.4s;"></div>
+    </div>
 
-    easy_shapes.setup()
+    <!-- BIG Titanic, sitting visibly above the waterline -->
+    <div class="hero__ship-wrap" id="heroShip" data-parallax-y="0.4">
+        <svg class="hero__ship" viewBox="0 0 900 220" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+                <linearGradient id="hull" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#1a2538" />
+                    <stop offset="1" stop-color="#04060e" />
+                </linearGradient>
+                <linearGradient id="lights" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#fde7a8" stop-opacity="0.95" />
+                    <stop offset="1" stop-color="#c9a44c" stop-opacity="0" />
+                </linearGradient>
+                <radialGradient id="port" cx="0.5" cy="0.5" r="0.5">
+                    <stop offset="0" stop-color="#fde7a8" />
+                    <stop offset="1" stop-color="#fde7a8" stop-opacity="0" />
+                </radialGradient>
+            </defs>
 
+            <!-- Hull -->
+            <path d="M50,170 C100,160 150,158 220,156 L700,156 C770,158 820,162 850,170 L840,184 C820,192 780,196 730,196 L180,196 C130,196 90,192 65,184 Z" fill="url(#hull)" />
+            <!-- Hull highlight -->
+            <path d="M70,170 L830,170" stroke="#0a1124" stroke-width="0.5" opacity="0.6" />
+            <!-- Decks -->
+            <rect x="180" y="130" width="540" height="28" fill="#1a2538" />
+            <rect x="180" y="130" width="540" height="2"  fill="#0a1124" />
+            <rect x="200" y="140" width="500" height="4" fill="url(#lights)" opacity="0.65"/>
+            <!-- Bridge -->
+            <rect x="200" y="108" width="80" height="22" fill="#1c2841" />
+            <rect x="200" y="108" width="80" height="2" fill="#0a1124" />
+            <!-- Funnels -->
+            <g fill="#1c2841">
+                <rect x="305" y="60"  width="40" height="56" rx="2" />
+                <rect x="395" y="58"  width="40" height="58" rx="2" />
+                <rect x="485" y="58"  width="40" height="58" rx="2" />
+                <rect x="575" y="62"  width="40" height="54" rx="2" />
+            </g>
+            <g fill="#0a1124">
+                <rect x="305" y="60" width="40" height="6" />
+                <rect x="395" y="58" width="40" height="6" />
+                <rect x="485" y="58" width="40" height="6" />
+                <rect x="575" y="62" width="40" height="6" />
+            </g>
+            <!-- Masts and rigging -->
+            <line x1="220" y1="108" x2="220" y2="20" stroke="#0a1124" stroke-width="1.5" />
+            <line x1="690" y1="130" x2="690" y2="40" stroke="#0a1124" stroke-width="1.5" />
+            <line x1="220" y1="20" x2="690" y2="40" stroke="#1c2841" stroke-width="0.5" opacity="0.6" />
+            <!-- Portholes -->
+            <g>
+                <circle cx="240" cy="172" r="6" fill="url(#port)" />
+                <circle cx="280" cy="172" r="6" fill="url(#port)" />
+                <circle cx="320" cy="172" r="6" fill="url(#port)" />
+                <circle cx="360" cy="172" r="6" fill="url(#port)" />
+                <circle cx="420" cy="172" r="6" fill="url(#port)" />
+                <circle cx="460" cy="172" r="6" fill="url(#port)" />
+                <circle cx="500" cy="172" r="6" fill="url(#port)" />
+                <circle cx="540" cy="172" r="6" fill="url(#port)" />
+                <circle cx="600" cy="172" r="6" fill="url(#port)" />
+                <circle cx="640" cy="172" r="6" fill="url(#port)" />
+                <circle cx="680" cy="172" r="6" fill="url(#port)" />
+            </g>
+            <!-- Deck windows -->
+            <g fill="#fde7a8" opacity="0.75">
+                <rect x="210" y="138" width="3" height="5" />
+                <rect x="220" y="138" width="3" height="5" />
+                <rect x="230" y="138" width="3" height="5" />
+                <rect x="240" y="138" width="3" height="5" />
+                <rect x="660" y="138" width="3" height="5" />
+                <rect x="670" y="138" width="3" height="5" />
+                <rect x="680" y="138" width="3" height="5" />
+                <rect x="690" y="138" width="3" height="5" />
+            </g>
+            <!-- Reflection -->
+            <g opacity="0.18" transform="translate(0, 200) scale(1, -0.35)">
+                <rect x="180" y="130" width="540" height="28" fill="#1a2538" />
+                <path d="M50,170 C100,160 150,158 220,156 L700,156 C770,158 820,162 850,170 L840,184 C820,192 780,196 730,196 L180,196 C130,196 90,192 65,184 Z" fill="#1a2538"/>
+            </g>
+        </svg>
+    </div>
 
-    # Jacks work here ...
-    easy_shapes.draw_circle(101,101,100,"green")
+    <!-- Ocean (waves + ripples + fish + shimmer) -->
+    <div class="hero__ocean" data-parallax-y="0.6">
+        <div class="hero__waves">
+            <svg viewBox="0 0 1440 240" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                    <linearGradient id="waveA" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0" stop-color="#9ec5ff" stop-opacity="0.5" />
+                        <stop offset="1" stop-color="#9ec5ff" stop-opacity="0" />
+                    </linearGradient>
+                    <linearGradient id="waveB" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0" stop-color="#1a2538" stop-opacity="0.85" />
+                        <stop offset="1" stop-color="#02060f" stop-opacity="1" />
+                    </linearGradient>
+                </defs>
+                <path class="wave-c" d="M0,80  Q360,40 720,80  T1440,80  T2160,80  V240 H0 Z" fill="url(#waveA)" />
+                <path class="wave-b" d="M0,110 Q360,70 720,110 T1440,110 T2160,110 V240 H0 Z" fill="url(#waveA)" />
+                <path class="wave-a" d="M0,140 Q360,100 720,140 T1440,140 T2160,140 V240 H0 Z" fill="url(#waveB)" />
+            </svg>
+        </div>
+        <!-- Surface ripples -->
+        <div class="hero__ripple hero__ripple--a" aria-hidden="true"></div>
+        <div class="hero__ripple hero__ripple--b" aria-hidden="true"></div>
+        <div class="hero__ripple hero__ripple--c" aria-hidden="true"></div>
+        <!-- Distant fish silhouettes near the surface -->
+        <svg class="hero__fish hero__fish--a" aria-hidden="true"><use href="#fish"/></svg>
+        <svg class="hero__fish hero__fish--b" aria-hidden="true"><use href="#fish"/></svg>
+    </div>
 
-    for i in range(0,10):
-        easy_shapes.draw_circle(101*i,101,100,"blue")
+    <!-- Wide moonshine column on the water -->
+    <div class="hero__shimmer" data-parallax-y="0.6"></div>
 
-    easy_shapes.finish()  # Keep window open
-                </pre>
-            </code>
-        </p>
-        <p class="text-sm text-gray-500 mt-2">Published on: March 20, 2025</p>
-    </article>
+    <div class="hero__content">
+        <div class="season-banner">
+            <span class="season-banner__ornament tl"></span>
+            <span class="season-banner__ornament tr"></span>
+            <span class="season-banner__ornament bl"></span>
+            <span class="season-banner__ornament br"></span>
 
-    <article class="mb-6 border-b pb-4 border-blue-400">
-        <h2 class="text-2xl font-bold text-blue-700">
-            A coding program that you can make shapes.
-        </h2>
-        <p>
-            You can make shapes just using coding.
-        </p>
-        <img src="images/shapes.png" width="100%"/>
-        <p>
-            <code>
-                <pre>
-        from libs import easy_shapes
+            <span class="season-banner__eyebrow" id="seasonBannerEyebrow">Season 1</span>
+            <h2 class="season-banner__title" id="seasonBannerTitle">Titanic</h2>
+            <div class="season-banner__meta" id="seasonBannerMeta">
+                <span class="dot"></span>
+                <span>Now Sailing</span>
+                <span class="dot"></span>
+            </div>
+        </div>
 
-        easy_shapes.setup()
-        easy_shapes.draw_circle(100, 100, 50, "red")
-        easy_shapes.draw_square(200, 100, 60, "blue")
-        easy_shapes.draw_triangle(300, 200, 80, "green")
-        easy_shapes.draw_star(400, 100, 50, "yellow")
+        <div class="hero__brand">Jack's Blog</div>
+        <div class="hero__tagline">a seasonal voyage</div>
+    </div>
 
-        # Jack's work here ...
-        easy_shapes.draw_circle(101, 101, 100, "green")
-        easy_shapes.draw_circle(150, 150, 100, "blue")
+    <div class="hero__scroll">Below decks</div>
+</section>
 
-        easy_shapes.finish()
-                </pre>
-            </code>
-        </p>
-        <p class="text-sm text-gray-500 mt-2">Published on: March 17, 2025</p>
-    </article>
+<!-- ============================================================
+     ICEBERG / UNDERWATER — full-height parallax scene
+     ============================================================ -->
+<div class="iceberg" id="iceberg" aria-hidden="true">
+    <!-- Light rays from the surface -->
+    <div class="iceberg__rays">
+        <div class="iceberg__ray iceberg__ray--a" style="--sx: -6deg;"></div>
+        <div class="iceberg__ray iceberg__ray--b" style="--sx: -3deg;"></div>
+        <div class="iceberg__ray iceberg__ray--c" style="--sx: 2deg;"></div>
+        <div class="iceberg__ray iceberg__ray--d" style="--sx: 6deg;"></div>
+    </div>
 
-    <article class="mb-6 border-b pb-4 border-blue-400">
-        <h2 class="text-2xl font-bold text-blue-700">
-            My first Python function
-        </h2>
-        <p class="text-gray-700 mt-2">
-            This Python function will multiply two numbers I give it.
-        </p>
-        <p class="text-gray-700 mt-4">
-            <code>
-                <pre>
-    def multiply(number1, number2):
-        print(number1 * number2)
+    <!-- Drifting particles -->
+    <div class="iceberg__particle"></div>
+    <div class="iceberg__particle"></div>
+    <div class="iceberg__particle"></div>
+    <div class="iceberg__particle"></div>
+    <div class="iceberg__particle"></div>
+    <div class="iceberg__particle"></div>
 
-    if __name__ == '__main__':
-        multiply(2, 4)
-        multiply(16, 18)
-        multiply(1234, 1234567)
-                </pre>
-            </code>
-        </p>
-        <p class="text-sm text-gray-500 mt-2">Published on: March 15, 2025</p>
-    </article>
+    <!-- Distant ship on the horizon (small, ominous) -->
+    <svg class="iceberg__distant-ship" viewBox="0 0 900 220" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M50,170 C100,160 150,158 220,156 L700,156 C770,158 820,162 850,170 L840,184 C820,192 780,196 730,196 L180,196 C130,196 90,192 65,184 Z" fill="#0b1a2c" />
+        <rect x="180" y="130" width="540" height="28" fill="#0b1a2c" />
+        <g fill="#0b1a2c">
+            <rect x="305" y="60"  width="40" height="56" />
+            <rect x="395" y="58"  width="40" height="58" />
+            <rect x="485" y="58"  width="40" height="58" />
+            <rect x="575" y="62"  width="40" height="54" />
+        </g>
+        <g fill="#fde7a8" opacity="0.55">
+            <rect x="240" y="170" width="3" height="3" />
+            <rect x="280" y="170" width="3" height="3" />
+            <rect x="320" y="170" width="3" height="3" />
+            <rect x="460" y="170" width="3" height="3" />
+            <rect x="540" y="170" width="3" height="3" />
+            <rect x="640" y="170" width="3" height="3" />
+        </g>
+    </svg>
 
+    <!-- Underwater fish at varying depths -->
+    <svg class="iceberg__fish iceberg__fish--a" aria-hidden="true"><use href="#fish"/></svg>
+    <svg class="iceberg__fish iceberg__fish--b" aria-hidden="true"><use href="#fish"/></svg>
+    <svg class="iceberg__fish iceberg__fish--c" aria-hidden="true"><use href="#fish"/></svg>
+    <svg class="iceberg__fish iceberg__fish--d" aria-hidden="true"><use href="#fish"/></svg>
+    <svg class="iceberg__fish iceberg__fish--e" aria-hidden="true"><use href="#fish"/></svg>
+
+    <!-- The MASSIVE iceberg -->
+    <div class="iceberg__svg">
+        <svg viewBox="0 0 1440 800" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+                <linearGradient id="iceTip" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0"    stop-color="#dfeaff" stop-opacity="0.95" />
+                    <stop offset="0.4"  stop-color="#9ec5ff" stop-opacity="0.85" />
+                    <stop offset="1"    stop-color="#5b87b8" stop-opacity="0.75" />
+                </linearGradient>
+                <linearGradient id="iceMass" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0"   stop-color="#5b87b8" stop-opacity="0.7" />
+                    <stop offset="0.5" stop-color="#274a72" stop-opacity="0.55" />
+                    <stop offset="1"   stop-color="#0b1f3a" stop-opacity="0.15" />
+                </linearGradient>
+            </defs>
+
+            <!-- Waterline -->
+            <line x1="0" y1="220" x2="1440" y2="220" stroke="#9ec5ff" stroke-opacity="0.25" stroke-width="1.5" />
+
+            <!-- Above-water tip (BIG) -->
+            <polygon points="700,220 820,30 920,160 1020,80 1120,220" fill="url(#iceTip)" />
+            <!-- Highlight ridge -->
+            <polyline points="820,30 880,110 920,160 980,110 1020,80" fill="none" stroke="#ffffff" stroke-opacity="0.7" stroke-width="2" />
+
+            <!-- Underwater mass (HUGE) -->
+            <polygon points="600,220 1180,220 1340,560 1320,800 360,800 280,580" fill="url(#iceMass)" />
+            <!-- Inner glow lines on the underwater mass -->
+            <polyline points="700,260 820,400 940,500 1080,420 1200,360" fill="none" stroke="#cfe2ff" stroke-opacity="0.25" stroke-width="1" />
+            <polyline points="650,360 800,500 1000,640 1240,500" fill="none" stroke="#cfe2ff" stroke-opacity="0.18" stroke-width="1" />
+
+            <!-- Foam/spray at the waterline -->
+            <ellipse cx="700"  cy="222" rx="60"  ry="3" fill="#ffffff" opacity="0.4" />
+            <ellipse cx="900"  cy="222" rx="100" ry="4" fill="#ffffff" opacity="0.5" />
+            <ellipse cx="1120" cy="222" rx="60"  ry="3" fill="#ffffff" opacity="0.4" />
+        </svg>
+    </div>
+
+    <div class="iceberg__caption">— iceberg, right ahead —</div>
+    <div class="iceberg__flash"></div>
+</div>
+
+<!-- POSTS -->
+<main id="content" class="deck-sections">
+    <div class="state">unfolding the journal…</div>
 </main>
 
-<footer class="text-center p-4 mt-6 bg-blue-900 text-white">
-    <p>&copy; 2025 Jack's Blog.</p>
+<!-- FOOTER -->
+<footer class="site-footer">
+    <svg class="site-footer__compass" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" stroke-width="1.5" />
+        <circle cx="32" cy="32" r="22" fill="none" stroke="currentColor" stroke-width="0.5" opacity="0.5" />
+        <polygon points="32,8 36,32 32,56 28,32" fill="currentColor" opacity="0.9" />
+        <polygon points="8,32 32,28 56,32 32,36" fill="currentColor" opacity="0.45" />
+        <circle cx="32" cy="32" r="2" fill="currentColor" />
+    </svg>
+    <div class="site-footer__brand">Jack's Blog</div>
+    <div class="site-footer__quote" id="footerQuote">— a seasonal voyage —</div>
+    <div class="site-footer__copy">© 2025 · Vol. <span id="footerSeason">I</span></div>
 </footer>
+
+<script src="/scripts/blog.js"></script>
 </body>
 </html>
